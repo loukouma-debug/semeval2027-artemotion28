@@ -1,0 +1,44 @@
+{
+  "phase": "dev",
+  "backbones": [
+    "clip_image",
+    "siglip_image",
+    "siglip2_image",
+    "dinov2_cls"
+  ],
+  "elapsed_seconds": 9916.84,
+  "ensemble_weights": {
+    "s1": 0.0677,
+    "s1w": 0.0992,
+    "s2": 0.1539,
+    "s3": 0.249,
+    "s4": 0.102,
+    "s5_catboost": 0.1481,
+    "s6_lightgbm": 0.0933,
+    "s7_xgboost": 0.0868
+  },
+  "ensemble_temp": 1.0082,
+  "dev_metrics": {
+    "baseline_contrast": 0.4484,
+    "our_contrast": 0.4821,
+    "contrast_gain": 0.0337,
+    "baseline_official_log_loss": 0.7507,
+    "our_official_log_loss": 0.7405,
+    "log_loss_gain_bits": 0.0102,
+    "african_contrast_base": 0.496,
+    "african_contrast_ours": 0.5307,
+    "african_log_loss_base": 0.7857,
+    "african_log_loss_ours": 0.7789,
+    "paintings_improved_contrast": "51 / 82",
+    "languages_improved_logloss": "14 / 22",
+    "bootstrap_95_ci": {
+      "contrast_mean_gain": 0.03391540961014849,
+      "contrast_ci_low_95": 3.0041971511199233e-06,
+      "contrast_ci_high_95": 0.06765491060558963,
+      "contrast_prob_positive": 0.975,
+      "logloss_mean_gain": 0.015126327456185518,
+      "logloss_ci_low_95": -0.0010365826428359115,
+      "logloss_ci_high_95": 0.03175961988297291
+    }
+  }
+}

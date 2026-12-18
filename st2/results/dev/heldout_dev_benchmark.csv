@@ -1,0 +1,17 @@
+system,hier_log_loss,flat_log_loss,hier_jsd,shift_pearson_r
+00_copy_source,1.0535,1.0333,0.1033,0.0
+01_predict_0.5,1.0,1.0,0.1437,0.5249
+02_target_prior_only,0.8814,0.8757,0.1062,0.5556
+03_official_baseline_blend,0.7954,0.7893,0.0791,0.5556
+04_visual_only,0.7565,0.7515,0.0656,0.696
+05_pure_glmm,0.7385,0.7265,0.0643,0.7089
+06_vis_affinity,0.7298,0.7285,0.0596,0.7176
+07_vis_glmm_full,0.7122,0.703,0.0549,0.751
+08_em_vis_glmm_full,0.7193,0.7062,0.0545,0.7424
+09_em_vis_glmm_lowrank,0.7192,0.7055,0.0547,0.7421
+10_masked_transfer_net,0.7012,0.697,0.05,0.755
+11_residual_mlp,0.7023,0.6958,0.05,0.7574
+12_residual_xgboost,0.7004,0.694,0.0498,0.7605
+13_residual_catboost,0.7028,0.6959,0.0505,0.7573
+14_residual_lightgbm,0.7018,0.695,0.0504,0.7587
+15_FINAL_ENSEMBLE,0.7014,0.695,0.0499,0.7588

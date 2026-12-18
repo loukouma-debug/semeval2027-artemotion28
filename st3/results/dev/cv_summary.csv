@@ -1,0 +1,13 @@
+system,cv_cultural_contrast,cv_african_contrast,cv_official_log_loss,cv_all_lang_log_loss
+00_predict_0.5,0.0,0.0,1.0,1.0
+01_target_prior_only,0.3372,0.3569,0.8899,0.8963
+02_official_baseline_clip_lr_n5,0.4352,0.4194,0.7393,0.7225
+03_s1_hier_multibackbone_lr,0.4503,0.4336,0.7158,0.7021
+04_s1w_sigma_wiener_smoothed,0.4474,0.4204,0.7167,0.6997
+05_s2_8emotion_multitask_hier,0.4512,0.4385,0.7209,0.7093
+06_s3_contrast_multitask_net,0.4539,0.4364,0.727,0.7088
+07_s4_poly_cosine_rkhs_kernel,0.4535,0.4383,0.7193,0.706
+08_s5_residual_catboost,0.4577,0.4411,0.7165,0.7021
+09_s6_residual_lightgbm,0.4578,0.4409,0.7159,0.7013
+09b_s7_residual_xgboost,0.4576,0.4409,0.7169,0.7024
+10_FINAL_ENSEMBLE_OOF_NESTED,0.4587,0.4414,0.7164,0.7011

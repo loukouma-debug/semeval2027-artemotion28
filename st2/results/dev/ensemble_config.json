@@ -1,0 +1,10 @@
+{
+  "weights": {
+    "masked_transfer_net": 0.0211,
+    "residual_lightgbm": 0.0454,
+    "residual_catboost": 0.0661,
+    "residual_xgboost": 0.369,
+    "residual_mlp": 0.4984
+  },
+  "gamma_log_pool": 0.5213
+}

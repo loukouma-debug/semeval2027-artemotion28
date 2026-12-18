@@ -1,0 +1,33 @@
+# Official competition dataset (fetch from https://github.com/artemotion-28/artemotion-28)
+annotations/
+images/
+phase_inputs/
+
+# Large model caches and binary artifacts
+**/cache/
+*.npz
+*.npy
+*.pkl
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+*.zip
+*.tar
+*.tar.gz
+
+# Training & build scratch files
+catboost_info/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+.DS_Store
+Thumbs.db

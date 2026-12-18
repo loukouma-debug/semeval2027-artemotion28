@@ -1,0 +1,598 @@
+\documentclass[10.5pt,a4paper]{article}
+
+\usepackage[margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=TealAccent,urlcolor=NavyBlue]{hyperref}
+
+\definecolor{NavyBlue}{HTML}{12325C}
+\definecolor{TealAccent}{HTML}{137A63}
+\definecolor{SoftTint}{HTML}{F2F6FA}
+\definecolor{RuleGray}{HTML}{CBD5E1}
+
+\captionsetup{font=small,labelfont={bf,color=NavyBlue},margin=4pt}
+\titleformat{\section}{\large\bfseries\color{NavyBlue}}{\thesection}{0.6em}{}[\vspace{-4pt}\color{RuleGray}\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{TealAccent}}{\thesubsection}{0.5em}{}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}SemEval-2027 Task 12 (\texttt{ArtEmotion-28}) --- System Assessment Report (Pro v3)}
+\fancyhead[R]{\small\color{gray}Subtasks ST1, ST2, and ST3}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\best}[1]{\textbf{\color{NavyBlue}#1}}
+\newcommand{\gain}[1]{\textbf{\color{TealAccent}#1}}
+
+\begin{document}
+
+% ==============================================================================
+% TITLE BLOCK & ABSTRACT
+% ==============================================================================
+\begin{center}
+  {\Large\bfseries\color{NavyBlue}
+  Multi-Backbone Pure-Pixel Vision, Sampling-Bias-Corrected Empirical Bayes,\\
+  and Set-Conditioned Cross-Cultural Modeling for Art Affect Prediction\\[4pt]
+  \large Across All Three Subtasks of SemEval-2027 Task 12 (\texttt{ArtEmotion-28})}
+  \vspace{8pt}
+
+  {\normalsize\bfseries Final System Assessment Report (Pro v3 Architecture)}\\[2pt]
+  {\small Track: Subtask 1 (Multimodal Emotion Classification), Subtask 2 (Cross-Cultural Sentiment Transfer), and Subtask 3 (Image-Only Cultural Contrast)}\\
+  {\small Hardware Regime: 100\% CPU-Reproducible Pipeline (Zero GPUs Required) \quad$\cdot$\quad 28 Languages (Including 11 African Languages)}
+\end{center}
+\vspace{4pt}
+
+\noindent\fcolorbox{RuleGray}{SoftTint}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\textbf{\color{NavyBlue}Abstract.}
+Emotional reactions to visual art are deeply shaped by cultural and linguistic background: identical paintings elicit positive sentiment in one community and negative sentiment in another. We present a unified, strictly leakage-free, CPU-reproducible modeling framework (\textbf{Pro v3}) addressing all three subtasks of \textbf{SemEval-2027 Task 12 (\texttt{ArtEmotion-28})} across 28 diverse languages, accompanied by a dedicated cross-subtask diagnostic study of 11 underrepresented African languages. Four methodological pillars unify our architecture: (1)~a shared \textbf{100\% pure-pixel four-backbone visual bank} combining \texttt{CLIP ViT-B/32} (512-d), \texttt{SigLIP ViT-B/16} (768-d), \texttt{SigLIP-2 ViT-B/16} (768-d), and self-supervised \texttt{DINOv2-Base} (768-d CLS + 768-d patch mean) with 60 zero-shot affect/cultural probes and 28 color/HSV/texture statistics ($2{,}904$-d active pure-pixel bank, zero filename or title leakage in ST1 and ST3); (2)~a \textbf{3-level cross-cultural Empirical Bayes hierarchy} (\emph{Global $\rightarrow$ Cultural Subregion $\rightarrow$ Language}) paired with our \textbf{\texttt{sub5} nuisance intercept bias correction} ($g_{\text{s5}}\,\mathbf{1}[n<5]$), which eliminates sampling-batch bias while preserving 100\% of low-count ($n\ge 1$/$n\ge 2$) visual slope information; (3)~diverse \textbf{multi-paradigm ensembles} uniting INT8 ONNX multilingual Transformers (\texttt{Multilingual-E5-Small} + \texttt{DistilBERT-Sentiments}), calibrated sparse/hybrid classifiers, multivariate Binomial-Logit GLMMs, set-conditioned cross-attention neural networks (\texttt{MaskedCulturalTransferNet}), Nystr\"om RKHS kernels, and tri-GBDT stacks (\texttt{LightGBM}, \texttt{CatBoost}, \texttt{XGBoost}); and (4)~strict \textbf{painting-disjoint 5-fold CV anti-overfitting discipline} (\texttt{train} only, nested-CV ensembling). On held-out development splits, our Pro v3 systems achieve competitive leaderboard performance across all three subtasks:
+\begin{itemize}
+  \item \textbf{ST1 (Multimodal Emotion Classification):} Reaches \best{0.5990} F1-Macro (\texttt{M4 CatBoost}: 0.5999; \gain{+0.0640} over the official GPU \texttt{XLM-R+ViT} baseline of 0.5350, and \gain{+0.0103} over our upgraded \best{0.5886} Text-Only system; 95\% CI $[+0.0005, +0.0193]$, $P{>}0 = 0.977$), lifting African-11 mean F1 to \best{0.5640} ($+0.0149$; Emakhuwa $+0.1181$) and improving \textbf{19/28} languages and \textbf{6/8} emotions (including rare \texttt{anger} $+0.0104$) while passing all \textbf{8/8} integrity checks (\textbf{100.00\%} text decoy consistency; McNemar $p = 8.587\times 10^{-5}$, 376 vs.\ 279 real-image wins).
+  \item \textbf{ST2 (Cross-Cultural Sentiment Transfer):} Reduces Official Hierarchical Log-Loss from 0.7954 (official blend) down to \best{0.7014} (\texttt{Residual XGBoost}: 0.7004; \texttt{MaskedCrossAttentionNet}: 0.7012; 5F-CV \best{0.6347} on 265,380 triples; 95\% CI $[+0.0740, +0.1212]$ bits, $P{>}0 = 1.000$), breaking \best{0.0499} JSD and \best{0.7588} shift Pearson $r$, with a \textbf{21/21 (100\%) clean sweep} across every ranked language including \textbf{6/6 African targets} (0.7817 $\rightarrow$ \best{0.6858}, \gain{$-0.0959$ bits})---ranking inside the \textbf{Top 10} on the live Codabench Dev leaderboard.
+  \item \textbf{ST3 (Image-Only Cultural Contrast):} Surges Within-Painting Cultural Contrast from 0.4484 $\rightarrow$ \best{0.4821} on Dev (\texttt{S1}: 0.4924; \gain{+0.0337}, 95\% CI $[+0.0000, +0.0677]$, $P{>}0 = 0.975$; 5F-CV 0.4352 $\rightarrow$ \best{0.4587} beating every single component) and \best{0.5307} African contrast ($+0.0347$), while lowering Official Log-Loss from 0.7507 $\rightarrow$ \best{0.7405} on Dev (5F-CV 0.7393 $\rightarrow$ \best{0.7164}; \textbf{6/6} checks passed)---matching \textbf{Top 9} on the live Codabench Dev leaderboard.
+\end{itemize}
+\end{minipage}
+}
+\vspace{6pt}
+
+% ==============================================================================
+% SECTION 1: INTRODUCTION
+% ==============================================================================
+\section{Introduction and Unifying Principles}
+
+Affective computing has historically treated emotional response as culture-invariant, training classifiers predominantly on English captions and Western aesthetic priors. \textbf{SemEval-2027 Task 12 (\texttt{ArtEmotion-28})} directly challenges this assumption through 160,504 human emotion annotations paired with natural-language rationales across 1,658 fine-art paintings and 28 languages spanning Africa, Asia, the Middle East, and Europe---including 11 African languages across four subregions (West, East, Southern, and North Africa).
+
+The shared task decomposes cross-cultural visual affect understanding into three complementary subtasks:
+\begin{enumerate}
+  \item \textbf{Subtask 1 (ST1 --- Multimodal Emotion Classification):} Given a painting image, language, and annotator caption, predict which of eight canonical emotions (\texttt{amusement}, \texttt{anger}, \texttt{awe}, \texttt{contentment}, \texttt{disgust}, \texttt{excitement}, \texttt{fear}, \texttt{sadness}) was experienced. Crucially, the official GPU multimodal baseline (\texttt{XLM-R + ViT}, 4.8h GPU) scored \emph{lower} than text-only \texttt{XLM-R} (0.5350 vs.\ 0.5500, hurting 19/28 languages), defining ST1's central open challenge: \emph{making visual information genuinely help without hurting strong text classifiers}, audited via hidden decoy-image reruns.
+  \item \textbf{Subtask 2 (ST2 --- Cross-Cultural Sentiment Transfer):} Given an unseen painting and the revealed positive-emotion share $p_{a,s} \in [0,1]$ in one or more source languages $s$, predict the hidden positive share $p_{a,t}$ in a target language $t$.
+  \item \textbf{Subtask 3 (ST3 --- Image-Only Cross-Cultural Sentiment Prediction):} Given \emph{only} an unseen painting's image pixels and a target language $t$ (zero captions, zero source shares), predict $p_{a,t}$ so that cross-language differences \emph{within the same painting} match human cultural contrast.
+\end{enumerate}
+
+Rather than treating ST1, ST2, and ST3 as disconnected exercises, our \textbf{Pro v3} solution is built upon four unifying scientific principles:
+\begin{itemize}
+  \item \textbf{P1 --- Shared 100\% Pure-Pixel Four-Backbone Visual Bank:} Aesthetic and cultural visual cues span four complementary modalities of visual representation: (i)~coarse global semantics (\texttt{CLIP ViT-B/32}, $7{\times}7=49$ patches, 512-d)~\cite{radford2021clip}; (ii)~fine-grained spatial localization via sigmoid vision-language pretraining (\texttt{SigLIP ViT-B/16}, $14{\times}14=196$ patches, WebLI multilingual, 768-d)~\cite{zhai2023siglip}; (iii)~multilingual dense captioning and self-distilled visual-semantic alignment (\texttt{SigLIP-2 ViT-B/16}, 768-d)~\cite{tschannen2025siglip2}; and (iv)~pure self-supervised visual geometry, texture, lighting, and artistic brushwork free of English-caption bias (\texttt{DINOv2-Base}, 768-d CLS + 768-d patch mean)~\cite{oquab2024dinov2}. Combined with 60 zero-shot affect/cultural probes and 28 interpretable RGB/HSV/edge/crimson statistics, our active $2{,}904$-d pure-pixel bank ($3{,}672$-d cached) is extracted strictly from raw RGB image pixels (zero filename, title, or directory metadata in ST1 and ST3).
+  \item \textbf{P2 --- 3-Level Empirical Bayes Hierarchy \& \texttt{sub5} Sampling-Bias Correction:} Low-resource languages exhibit sparse painting coverage under strict $n \ge 5$ eligibility filtering. We share statistical strength hierarchically across \emph{Global $\rightarrow$ Cultural Subregion (10 regions) $\rightarrow$ Language (28 languages)} and utilize all $n \ge 1$ votes (ST3 and visual priors) and mathematically unbiased $n \ge 2$ co-occurrences (ST2 covariance). Crucially, we discovered that low-count ($n < 5$) training pairs carry systematic language-specific baseline offsets relative to eligible ($n \ge 5$) pairs (e.g., $+0.0867$ in Burmese, $+0.0607$ in IsiZulu). Introducing a per-language nuisance intercept $g_{\text{s5},\ell}\,\mathbf{1}[n_{a,\ell} < 5]$ during training---and setting it to $0$ at inference---retains 100\% of visual slope signal while keeping $n \ge 5$ intercepts completely unbiased.
+  \item \textbf{P3 --- Multi-Paradigm Diversity Under CPU-Only Budgets:} Combining sparse lexical models, quantized INT8 ONNX multilingual Transformers (\texttt{Multilingual-E5-Small} + \texttt{DistilBERT-Sentiments}), Bayesian GLMMs, set-conditioned cross-attention neural networks, Nystr\"om RKHS kernels, and three distinct GBDT paradigms (\texttt{LightGBM}, oblivious-tree \texttt{CatBoost}, depth-wise \texttt{XGBoost}) yields strong variance reduction without requiring any GPU.
+  \item \textbf{P4 --- Strict Anti-Overfitting Discipline:} Because the held-out development split contains only 83--86 unseen paintings, direct tuning on \texttt{val} risks severe overfitting. Every architectural upgrade, regularization constant, ensemble weight, and Macro-F1 threshold in Pro v3 was selected strictly on painting-disjoint 5-fold cross-validation (\texttt{train} only) and verified via nested 5-fold CV prior to a single held-out evaluation.
+\end{itemize}
+
+% ==============================================================================
+% SECTION 2: DATA & PROTOCOL
+% ==============================================================================
+\section{Dataset Analysis, Eligibility Rules, and Evaluation Protocol}
+
+\subsection{Dataset Structure and Painting Disjointness}
+The official training and validation dataset (\texttt{artelingo28\_train\_val.csv}) comprises 152,447 training annotations across 1,572 unique paintings and 8,057 held-out validation annotations across 86 completely unseen paintings (verified overlap $= 0$ paintings across all splits). All 28 languages are represented in ST1, with 11 African languages grouped into four cultural subregions: \emph{West Africa} (\texttt{Hausa}, \texttt{Igbo}, \texttt{Yoruba}), \emph{East Africa} (\texttt{Swahili}, \texttt{Kinyarwanda}, \texttt{Emakhuwa}), \emph{Southern Africa} (\texttt{IsiZulu}, \texttt{IsiXhosa}, \texttt{Setswana}, \texttt{IsiNdebele}), and \emph{North Africa} (\texttt{Darija}).
+
+ST1 exhibits strong class imbalance across the 8 emotions: \texttt{contentment} accounts for 32.60\% of training labels, whereas \texttt{anger} accounts for only 2.25\% and \texttt{disgust} for 6.61\%. For ST2 and ST3, emotions are collapsed into binary valence (\emph{positive}: amusement, awe, contentment, excitement; \emph{negative}: anger, disgust, fear, sadness), yielding observed positive shares $p_{a,\ell} = k_{a,\ell} / n_{a,\ell}$.
+
+\subsection{Eligibility ($n \ge 5$) vs.\ Full-Data Unbiased Training and the \texttt{sub5} Bias Discovery}
+Official ST2 and ST3 evaluation restricts scored \texttt{(painting, language)} pairs to those with at least $n \ge 5$ human annotators (16,868 eligible pairs across 25 languages in train+val) so that every gold proportion is statistically reliable rather than a noisy single-vote Bernoulli coin flip. However, discarding $n \in \{1,2,3,4\}$ pairs during \emph{training} throws away more than half of all annotated \texttt{(painting, language)} cells---disproportionately starving low-resource African and Asian languages.
+
+Under an exact Binomial likelihood weighted by $(k, n-k)$, all $n \ge 1$ pairs provide valuable visual slope gradients, while every $n \ge 2$ pair admits an exact unbiased Binomial variance subtraction $\hat{p}(1-\hat{p})/(n-1)$ in ST2's covariance estimation. Yet empirical audit of \texttt{train} revealed an important nuance: pairs with $n < 5$ do not share identical marginal positive rates with $n \ge 5$ pairs (e.g., Burmese $+0.0867$, IsiZulu $+0.0607$, Indonesian $+0.0346$, Tagalog $+0.0255$, Kyrgyz $-0.0221$) due to multi-wave annotation batching. Adding a dedicated nuisance intercept $g_{\text{s5},\ell}\,\mathbf{1}[n_{a,\ell} < 5]$ during training (and dropping it at test time, when every scored target has $n \ge 5$) cleanly absorbs batch-level shift without sacrificing $n \ge 1$ visual training data---simultaneously improving both Cultural Contrast and Log-Loss in ST3 and visual priors in ST2.
+
+\subsection{Official Metrics and Anti-Leakage Verification}
+All three pipelines enforce strict painting-disjoint 5-fold cross-validation (\texttt{train} only during \texttt{dev} phase; \texttt{train+val} supported seamlessly via \texttt{--phase test} for final evaluation):
+\begin{itemize}
+  \item \textbf{ST1:} Macro-averaged 8-class F1 computed per language and averaged equally across all 28 languages. Codabench mandates \emph{two} files (\texttt{predictions\_text.csv} and \texttt{predictions\_multimodal.csv}) covering all 16,114 Dev rows (8,057 real + 8,057 decoy-image duplicates). Text-only predictions must match $\ge 99\%$ between real and decoy pairs; multimodal predictions must pass a one-sided McNemar test ($p < 0.05$) proving real-image correct wins ($n_{10}$) strictly exceed wrong-image wins ($n_{01}$), with strictly row-independent inference $f(\text{language}, \text{caption}, \text{image})$.
+  \item \textbf{ST2:} Official Hierarchical Binomial Log-Loss (in bits per annotator, predictions clipped to $[0.01, 0.99]$) averaged first over paintings per \texttt{(target, source)} pair, then over source partners per target language, and finally equally over all ranked target languages ($\ge 3$ paintings and $\ge 5$ partners; 21 ranked languages on Dev, 2,320 triples across 83 artworks), complemented by Hierarchical Jensen-Shannon Divergence (JSD) and Cultural Shift Pearson $r$.
+  \item \textbf{ST3:} Primary ranked metric is \textbf{Within-Painting Cultural Contrast}---the mean Pearson correlation $r$ between predicted and gold $p_{a,\ell}$ across each painting's scored languages (paintings with $\ge 3$ eligible languages and non-constant gold shares; 82 scored paintings on Dev, 849 total rows across 22 languages). Secondary metric is Official Hierarchical Log-Loss averaged across languages with $\ge 20$ evaluation pairs (17 ranked languages on Dev).
+\end{itemize}
+
+% ==============================================================================
+% SECTION 3: SUBTASK 1 (ST1)
+% ==============================================================================
+\section{Subtask 1 (ST1): Hybrid Sparse-Dense Text and 4-Backbone Multimodal Fusion}
+
+\subsection{Architecture and Pro v3 Upgrades}
+Why did the official GPU multimodal baseline (\texttt{XLM-R + ViT}) underperform text-only \texttt{XLM-R} by $-0.0150$ F1-Macro? Direct feature concatenation lets high-dimensional visual noise override explicit lexical cues while under-training visual heads on only 1,572 unique paintings. Our ST1 Pro v3 architecture solves this via three calibrated, leakage-free branches:
+
+\paragraph{1. 100\% Pure-Pixel Four-Backbone Visual Branch (\texttt{V1--V4}).}
+Operating strictly on raw RGB pixels ($2{,}904$ active dims: 512-d \texttt{CLIP ViT-B/32} + 768-d \texttt{SigLIP ViT-B/16} + 768-d \texttt{SigLIP-2 ViT-B/16} + 768-d \texttt{DINOv2-Base} CLS + 60 emotion/cultural probes + 28 color/HSV/edge/crimson features; zero filenames/titles), we fit four diverse visual estimators per fold:
+\begin{itemize}
+  \item \textbf{V1 (Multi-Scale 4-Backbone Cosine $k$-NN):} $K=45$ retrieval using weighted four-backbone cosine similarity ($0.26\,\text{CLIP} + 0.28\,\text{SigLIP} + 0.28\,\text{SigLIP-2} + 0.18\,\text{DINOv2}$) across dual softmax temperatures ($\tau \in \{14, 22\}$) with 3-level Empirical Bayes shrinkage.
+  \item \textbf{V2 (3-Level Hierarchical Soft-Target Multinomial LR):} Batched PyTorch L-BFGS model over multi-backbone SVD subspaces plus standardized probes/color features predicting painting-level 8-emotion distributions hierarchically across Global, Region, and Language levels.
+  \item \textbf{V3 (Pure-Pixel Painting-Level LightGBM):} Non-linear multiclass booster capturing visual threshold cues (dark palettes, crimson/blood saturation, high edge clutter, grotesque probes), mapped to language posteriors via Bayes' rule.
+  \item \textbf{V4 (Degree-3 Poly-Cosine RKHS Kernel --- Pro v3):} Exact Nystr\"om RKHS eigenbasis ($320$ components) capturing non-linear visual feature conjunctions across all four vision towers.
+\end{itemize}
+Rather than passing raw visual probabilities into fusion, we compute exact \textbf{Visual Log-Likelihood Ratios (LLRs)}:
+\begin{equation}
+  \text{LLR}_{V_j}(y \mid I, \ell) = \log P_{V_j}(y \mid I, \ell) - \log P(y \mid \ell), \qquad j \in \{1,2,3,4\},
+\end{equation}
+isolating strictly what the \emph{specific artwork pixels} contribute beyond each language's marginal emotion rate.
+
+\paragraph{2. Strictly Text-Only Hybrid Sparse + INT8 ONNX Dense Branch (17 Base Models + Dual Residual GBDT).}
+To guarantee 100.00\% deterministic decoy agreement, the text branch receives \emph{only} \texttt{(language, caption)} and never touches image paths or pixels. In Pro v3, we augment our 10 per-language and cross-lingual sparse TF-IDF models (\texttt{LinearSVC}, \texttt{Liblinear LR}, \texttt{OvR NB-SVM}, \textbf{Wang \& Manning \texttt{OvR NB-LR}}~\cite{wang2012nbsvm}, \texttt{ComplementNB}, and \texttt{Global Shared Cross-Lingual}) with \textbf{quantized INT8 ONNX multilingual Transformers} precomputed on CPU across all 157,514 unique captions: \texttt{Multilingual-E5-Small} (384-d embeddings + 64 zero-shot multilingual emotion prototype cosines)~\cite{wang2024e5} and \texttt{DistilBERT-\allowbreak Multilingual-\allowbreak Sentiments} (3-d \texttt{[pos, neu, neg]} sentiment logits). Over these dense representations we build four new text families:
+\begin{itemize}
+  \item \textbf{TD1 (Language-Conditioned FiLM-MLP, std \& balanced):} Residual MLP whose hidden activations are modulated via Feature-wise Linear Modulation (FiLM) by learned language embeddings, consuming E5 embeddings, 64 emotion cosines, and DistilBERT sentiment logits.
+  \item \textbf{TD2 (3-Level Hierarchical Dense LR):} Exact L-BFGS multinomial logistic regression sharing Global $\rightarrow$ Region $\rightarrow$ Language weights over standardized dense embeddings.
+  \item \textbf{TD3 (Per-Language Hybrid Sparse + Dense \texttt{LinearSVC} \& \texttt{LR}, std \& balanced):} Concatenates per-language word/char TF-IDF matrices directly with scaled E5 + emotion-prototype + sentiment vectors---producing our single highest-CV text base model (\best{0.5651} 5F-CV) and earning dominant calibrated pool weight ($0.3317 + 0.0891$) alongside \texttt{OvR NB-LR} ($0.3849 + 0.1282$) and \texttt{TD1 FiLM-MLP} ($0.2011 + 0.1305$).
+  \item \textbf{TD4 (Dual Text Meta-Stacker: Residual LightGBM + Residual CatBoost):} Anchored at our calibrated 17-model log-linear pool ($z_{i,c} = \sum_{k=1}^{17}\alpha_k \log p_{k,i,c} + b_c$), combining \texttt{Residual LightGBM} (57.7\%) and \texttt{Residual CatBoost} (41.4\%) with nested-CV global Macro-F1 multipliers $\tau_c$.
+\end{itemize}
+This upgrade lifted strictly Text-Only performance by \gain{+0.0132} in 5F-CV (0.5665 $\rightarrow$ \best{0.5797}) and \gain{+0.0108} on Dev (0.5778 $\rightarrow$ \best{0.5886}).
+
+\paragraph{3. Row-Independent Multimodal Fusion (\texttt{M1 + M2 + M3 + M4}).}
+To rescue emotionally descriptive or ambiguous captions without overriding confident text, we combine four genuinely distinct fusion models (learned nested-CV weights: \texttt{M1} 14.5\%, \texttt{M2} 27.5\%, \texttt{M3} 24.7\%, \texttt{M4} 33.2\%):
+\begin{itemize}
+  \item \textbf{M1 (Uncertainty-Gated Bayesian Product-of-Experts):}
+  \begin{equation}
+    \text{logit}_{\text{M1}}(y \mid c, I, \ell) = T_{\text{txt}} \log P_{\text{text}}(y \mid c, \ell) + g\big(H_{\text{text}},\, 1 - m_{\text{text}},\, \ell\big)\sum_{j=1}^{4} w_j\,\text{LLR}_{V_j}(y \mid I, \ell),
+  \end{equation}
+  where normalized text entropy $H_{\text{text}}$ and inverse top-2 margin $(1-m_{\text{text}})$ dynamically open the 4-branch visual gate when captions are uncertain and close it when lexical affect is explicit.
+  \item \textbf{M2 (Residual Cross-Modal LightGBM) \& M4 (Residual Cross-Modal CatBoost --- Pro v3):} Both initialized at $\log P_{\text{M1}}$, learning non-linear corrections from all four visual LLRs, uncertainty $\times$ LLR interactions, text-image JSD/KL/cosine agreement, \textbf{DistilBERT-vs-Visual valence divergence}, emotion/cultural probes, and color aesthetics. Oblivious-tree \texttt{M4 CatBoost}~\cite{prokhorenkova2018catboost} emerges as our strongest single multimodal head (\best{0.5999} Dev F1-Macro).
+  \item \textbf{M3 (Gated Residual Cross-Modal Neural MLP):} Zero-initialized PyTorch residual MLP with language embeddings, LayerNorm, SiLU, Dropout, and label smoothing ($0.015$).
+\end{itemize}
+Every prediction is strictly row-independent ($f(\text{lang}_i, \text{caption}_i, \text{image}_i)$) with zero cross-row aggregation.
+
+\subsection{ST1 Quantitative Results and Decoy Integrity Audit}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{ST1 Pro v3 System Ablation} on painting-disjoint 5-fold CV (152,447 captions, 1,572 artworks) and Held-Out Dev (8,057 real captions, 86 unseen artworks, 28 languages). Official GPU baselines are from task documentation.}
+\label{tab:st1_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{System / Variant}} & \multicolumn{2}{c}{\textbf{5-Fold CV (Train)}} & \multicolumn{4}{c}{\textbf{Held-Out Dev (86 Unseen Works)}} & \multirow{2}{*}{\textbf{vs.\ Base}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+ & F1-Mac & Afr-11 & \textbf{F1-Mac} & Afr-11 & F1-Wgt & Acc & \\
+\midrule
+Official GPU Image-Only (\texttt{ViT}) & --- & --- & 0.1610 & --- & --- & --- & ref \\
+\textbf{Our Pure-Pixel 4-Backbone Image-Only (\texttt{V1--V4})} & \best{0.2706} & 0.2576 & \best{0.2527} & 0.2614 & 0.3601 & 0.3696 & \gain{+0.0917} \\
+\midrule
+Official GPU Text-Only (\texttt{XLM-R}, 4.8h GPU) & --- & --- & 0.5500 & --- & --- & --- & ref \\
+Our Text: Per-Lang \texttt{OvR NB-SVM} (bal) & 0.5570 & 0.5029 & 0.5660 & 0.5292 & 0.6371 & 0.6441 & +0.0160 \\
+Our Text: Per-Lang \texttt{OvR NB-LR} (bal) & 0.5648 & 0.5112 & 0.5758 & 0.5443 & 0.6420 & 0.6480 & +0.0258 \\
+Our Text: INT8 ONNX \texttt{FiLM-MLP} (\texttt{TD1}) & 0.4299 & 0.3081 & 0.4303 & 0.3132 & 0.5378 & 0.5601 & -0.1197 \\
+Our Text: Hybrid Sparse + ONNX Dense (\texttt{TD3}) & 0.5651 & 0.5059 & 0.5663 & 0.5280 & 0.6399 & 0.6403 & +0.0163 \\
+Our Text: Calibrated 17-Model Pool (Raw Argmax) & 0.5761 & 0.5157 & 0.5847 & 0.5463 & 0.6566 & 0.6686 & +0.0347 \\
+\textbf{Our Text-Only Final (\texttt{predictions\_text.csv})} & \best{0.5797} & 0.5216 & \best{0.5886} & 0.5491 & 0.6558 & 0.6613 & \gain{+0.0386} \\
+\midrule
+Official GPU Multimodal (\texttt{XLM-R + ViT}) & --- & --- & 0.5350 & --- & --- & --- & (-0.0150) \\
+Our Multi: Bayesian Uncertainty-Gated (\texttt{M1}) & 0.5899 & 0.5342 & 0.5988 & 0.5632 & 0.6612 & 0.6642 & +0.0638 \\
+Our Multi: Residual Cross-Modal LightGBM (\texttt{M2}) & \best{0.5904} & 0.5352 & 0.5977 & 0.5616 & 0.6600 & 0.6636 & +0.0627 \\
+Our Multi: Gated Residual MLP (\texttt{M3}) & 0.5893 & 0.5331 & 0.5986 & 0.5599 & \best{0.6617} & \best{0.6654} & +0.0636 \\
+Our Multi: Residual Cross-Modal CatBoost (\texttt{M4}) & 0.5901 & \best{0.5359} & \best{0.5999} & 0.5633 & 0.6610 & 0.6648 & \gain{+0.0649} \\
+\textbf{Our Multimodal Final (\texttt{predictions\_multimodal.csv})} & \best{0.5897} & 0.5339 & \best{0.5990} & \best{0.5640} & 0.6612 & 0.6649 & \gain{+0.0640} \\
+\bottomrule
+\end{tabular}}
+\vspace{3pt}
+\begin{minipage}{0.98\textwidth}\footnotesize
+\textbf{Open Challenge (\texttt{Multi $-$ Text}):} \gain{+0.0103} Dev (\textbf{19/28} languages win; 95\% CI $[+0.0005, +0.0193]$, $P{>}0 = 0.977$); \gain{+0.0100} nested 5F-CV.\\
+\textbf{Official Decoy Audit:} Text agreement = \textbf{100.00\%} (\texttt{PASS}); Multimodal McNemar $n_{10}=376$ vs.\ $n_{01}=279$, $p=\mathbf{8.587\times 10^{-5}}$, decoy drop $\mathbf{+0.0175}$ (\texttt{PASS}).
+\end{minipage}
+\end{table}
+
+Table~\ref{tab:st1_ablation} and Figures~\ref{fig:st1_ablation}--\ref{fig:st1_cases} highlight three major findings:
+\begin{enumerate}
+  \item \textbf{Hybrid Sparse + INT8 ONNX Dense Breakthrough:} Even frozen quantized \texttt{Multilingual-E5-Small} and \texttt{DistilBERT-Sentiments} add genuine cross-lingual semantic generalization that sparse n-grams miss (paraphrases, synonyms, zero-shot affect analogies), lifting strictly Text-Only 5F-CV by $+0.0132$ (0.5665 $\rightarrow$ \best{0.5797}) and Dev by $+0.0108$ (0.5778 $\rightarrow$ \best{0.5886}, beating fine-tuned GPU \texttt{XLM-R} by \gain{+0.0386}).
+  \item \textbf{Consistent Positive Multimodal Fusion Over a Stronger Text Stack:} Despite raising the Text-Only bar to 0.5886, all four fusion architectures (\texttt{M1}=0.5988, \texttt{M2}=0.5977, \texttt{M3}=0.5986, \texttt{M4}=0.5999) and the calibrated final ensemble (\best{0.5990}) continue to deliver statistically significant multimodal gains (\gain{+0.0103} Dev, 95\% CI $[+0.0005, +0.0193]$, $P{>}0 = 0.977$; \gain{+0.0100} nested 5F-CV), improving \textbf{19/28 languages} (led by Emakhuwa $+0.1181$, Malay $+0.0382$, Korean $+0.0284$, Uzbek $+0.0203$, Vietnamese $+0.0153$, Hindi $+0.0138$, Darija $+0.0134$) and \textbf{6/8 emotions}---including visually grounded \texttt{sadness} ($+0.0138$), rare \texttt{anger} ($+0.0104$), \texttt{excitement} ($+0.0087$), \texttt{disgust} ($+0.0084$), \texttt{fear} ($+0.0079$), and \texttt{awe} ($+0.0078$).
+  \item \textbf{Verified Genuine-Image Usage:} On the 8,057 paired real vs.\ decoy rows, our Text-Only system achieves \textbf{100.00\%} exact determinism, while our Multimodal system wins \textbf{376} real-image discordant pairs against only \textbf{279} decoy wins (exact one-sided McNemar $p = \mathbf{8.587\times 10^{-5}}$, F1 drops by $+0.0175$ from 0.5990 to 0.5814 on decoy images).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig1_st1_system_ablation.png}
+  \caption{\textbf{ST1 Pro v3 Ablation Study:} Progression from official GPU baselines (\texttt{ViT}, \texttt{XLM-R}, and failing \texttt{XLM-R+ViT}) to our 4-backbone pure-pixel visual branch, hybrid sparse + INT8 ONNX dense text stack (0.5886), and uncertainty-gated multimodal ensemble (0.5990 F1-Macro; \texttt{M4 CatBoost} 0.5999).}
+  \label{fig:st1_ablation}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig2_st1_per_language_fusion_gain.png}
+  \caption{\textbf{ST1 Pro v3 Per-Language Multimodal Fusion Gain:} Left: $\Delta\text{F1} = \text{F1}_{\text{Multi}} - \text{F1}_{\text{Text}}$ across all 28 languages (\textbf{19/28 positive}; African languages marked with $\star$, led by Emakhuwa $+0.1181$). Right: Absolute 8-class F1-Macro comparison.}
+  \label{fig:st1_perlang}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig3_st1_per_emotion_and_confusion.png}
+  \caption{\textbf{ST1 Pro v3 Per-Emotion Performance \& Confusion Matrix:} Visual fusion improves \textbf{6/8} emotion categories, notably lifting \texttt{sadness} ($+0.0138$), rare \texttt{anger} ($+0.0104$), \texttt{excitement}, \texttt{disgust}, \texttt{fear}, and \texttt{awe}.}
+  \label{fig:st1_peremo}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig4_st1_decoy_mcnemar_audit.png}
+  \caption{\textbf{ST1 Pro v3 Official Decoy Integrity Audit:} Swapping real artworks for decoy paintings drops Multimodal F1-Macro by $-0.0175$ ($376$ vs.\ $279$ discordant wins; McNemar $p = 8.587\times 10^{-5}$), confirming genuine pure-pixel grounding.}
+  \label{fig:st1_decoy}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/fig5_st1_visual_rescue_case_studies.png}
+  \caption{\textbf{ST1 Qualitative Visual-Rescue Case Studies:} Five unseen validation artworks across African languages where captions are emotionally descriptive or neutral (misclassified by Text-Only), while our 4-backbone pure-pixel visual branch directly rescues the ground-truth human emotion.}
+  \label{fig:st1_cases}
+\end{figure}
+
+% ==============================================================================
+% SECTION 4: SUBTASK 2 (ST2)
+% ==============================================================================
+\section{Subtask 2 (ST2): Set-Conditioned Cross-Cultural Sentiment Transfer}
+
+\subsection{Two-Stage Pro v3 Architecture: 4-Backbone Visual Priors, Bayesian GLMMs, and Set-Conditioned Stacking}
+The official ST2 baseline (\texttt{blend.py}) linearly blends a single revealed source share with the target language's marginal mean ($0.55\,p_{a,s} + 0.45\,\bar{p}_t$), ignoring artwork imagery, multiple simultaneously revealed source languages on the same painting, and heterogeneous cross-cultural covariance. Our ST2 Pro v3 system replaces this with a rigorously leak-free two-stage architecture (using 10 cached inner-OOF visual folds inside 5-fold outer CV across 265,380 simulated triples):
+
+\paragraph{Stage 1 --- 4-Backbone Visual Prior Pack \& Bayesian Cross-Cultural Latent Models.}
+\begin{enumerate}
+  \item \textbf{4-Model Multi-Backbone Visual Prior Pack:} Combines (a)~a PyTorch L-BFGS hierarchical visual model (\texttt{Hierarchical\allowbreak MultiBackbone\allowbreak VisualPrior}) over \texttt{CLIP + SigLIP + SigLIP-2 + DINOv2-CLS} + title/style + probes + color with our \textbf{\texttt{sub5} nuisance intercept} ($g_{\text{s5}}\,\mathbf{1}[n<5]$); (b)~a Nystr\"om Degree-3 RKHS prior (\texttt{PolyCosine\allowbreak Kernel\allowbreak VisualPrior}, also with \texttt{sub5} bias correction, achieving \best{0.6854} standalone 5F-CV Hier LL!); (c)~an 8-emotion prior (\texttt{EightEmotion\allowbreak VisualPrior}) predicting full 8-emotion probability vectors per language (providing rich fine-grained emotional shift features for Stage 2); and (d)~a 4-backbone cosine $k$-NN prior. Together they cut visual-only 5F-CV Hier Log-Loss from 0.7040 (v2) down to \best{0.6869} ($-0.0171$ bits).
+  \item \textbf{Multivariate Binomial-Logit Normal GLMM with Bayesian Source-Count Inference (\texttt{CrossCulturalGLMM}):} Models the 28-language latent log-odds vector for artwork $a$ as
+  \begin{equation}
+    \boldsymbol{\eta}_a = \boldsymbol{\mu}_a + \boldsymbol{\varepsilon}_a,\quad \boldsymbol{\varepsilon}_a \sim \mathcal{N}(\mathbf{0}, \Sigma),\quad k_{a,\ell} \mid \eta_{a,\ell} \sim \mathrm{Binomial}\big(n_{a,\ell}, \sigma(\eta_{a,\ell})\big),
+  \end{equation}
+  where $\boldsymbol{\mu}_a = \mathrm{logit}(\mathbf{p}^{\text{vis}}_a)$ is the leak-free OOF 4-backbone visual prior, and $\Sigma$ is estimated on all $n \ge 2$ training pairs with exact unbiased Binomial diagonal variance subtraction $\hat{p}_{a,\ell}(1-\hat{p}_{a,\ell}) / ((n_{a,\ell}-1)\,\text{slope}_{a,\ell}^2)$. Crucially, rather than heuristically guessing hidden annotator counts $n_s$ from decimal denominators of $p_{a,s}$, Pro v3 computes the exact \textbf{Empirical Bayes posterior count} over each language's training count distribution $P_{\text{train}}(n \mid \ell, n \ge 5)$, solves the strictly concave Newton-Raphson MAP posterior over all revealed sources $S$, and integrates the predictive target mean via \textbf{11-point Gauss-Hermite quadrature}. Alongside the closed-form shrinkage GLMM (\best{0.6403} CV / \best{0.7122} Dev), we also fit an Exact Laplace-EM GLMM (full and low-rank) and a Visual Affinity model to supply diverse uncertainty/covariance signals to Stage 2.
+\end{enumerate}
+
+\paragraph{Stage 2 --- Five Diverse Set-Conditioned Neural and Multi-GBDT Models.}
+Because Stage-2 models already consume every Stage-1 posterior mean, posterior variance, and 8-emotion visual profile as anchors and features, our final calibrated opinion pool operates cleanly over five diverse Stage-2 architectures:
+\begin{enumerate}
+  \item \textbf{\texttt{MaskedCulturalTransferNet} (Set-Conditioned Artwork-Aware Cross-Attention --- Pro v3):} A PyTorch neural architecture treating each painting's arbitrary revealed source set $S$ as a variable-length set of tokens $(\text{lang\_emb}_s, p_s, \mu_s, p_s - \mu_s, \text{emo8}_s, \log n_s)$. Each hidden target language $t$ queries all revealed sources via \textbf{multi-head cross-attention conditioned on the painting's 4-backbone visual embedding}, predicting a residual shift over the visual prior $\mu_{a,t}$ under exact Binomial NLL. Standalone Dev performance immediately reaches \best{0.7012} Hier LL (\best{0.0500} JSD, $r = 0.7550$)!
+  \item \textbf{Residual Gated Neural MLP (with Target Language Embeddings):} Anchored at the calibrated Visual GLMM log-odds, learning smooth non-linear interactions across multi-source disagreement, same-region/same-family partner shifts, 8-emotion cross-cultural divergence, and multi-backbone visual SVD features (\best{0.6339} 5F-CV / 0.7023 Dev; 49.8\% ensemble weight).
+  \item \textbf{Tri-GBDT Residual Stack (\texttt{XGBoost} + \texttt{CatBoost} + \texttt{LightGBM}):} Three distinct tree-boosting paradigms initialized at the GLMM anchor, enriched with 8-emotion source-vs-target difference summaries and categorical target-language identity~\cite{ke2017lightgbm,chen2016xgboost,prokhorenkova2018catboost}. \texttt{Residual XGBoost} reaches \best{0.6340} 5F-CV (\best{0.7652} Shift $r$) and \best{0.7004} Dev (\best{0.0498} JSD, \best{0.7605} Shift $r$; 36.9\% weight), complemented by \texttt{CatBoost} (6.6\%) and \texttt{LightGBM} (4.5\%).
+\end{enumerate}
+All five Stage-2 models are combined by a simplex-constrained Hybrid Log-Odds/Linear Opinion Pool ($\gamma = 0.5213$) optimized via \textbf{exact analytic-gradient L-BFGS-B} on 5-fold OOF predictions (fixing noisy finite-difference SLSQP failures observed in early development).
+
+\subsection{ST2 Quantitative Results and 21/21 Clean Sweep}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{ST2 Pro v3 System Ablation} on painting-disjoint 5-fold CV (265,380 simulated triples across 3 repeats, 1,572 artworks) and Held-Out Dev (2,320 triples, 83 unseen artworks, 21 ranked target languages). Lower Log-Loss/JSD and higher Shift Pearson $r$ are better.}
+\label{tab:st2_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{System / Model Family}} & \multicolumn{3}{c}{\textbf{5-Fold CV (265,380 Triples)}} & \multicolumn{3}{c}{\textbf{Held-Out Dev (2,320 Triples)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & \textbf{Hier LL $\downarrow$} & JSD $\downarrow$ & Shift $r$ $\uparrow$ & \textbf{Hier LL $\downarrow$} & JSD $\downarrow$ & Shift $r$ $\uparrow$ \\
+\midrule
+00 Copy Source ($p_s$) & 0.9544 & 0.0994 & 0.0000 & 1.0535 & 0.1033 & 0.0000 \\
+01 Target Prior Only ($\bar{p}_t$) & --- & --- & --- & 0.8814 & 0.1062 & 0.5556 \\
+02 Official Baseline (\texttt{blend.py}, $0.55p_s + 0.45\bar{p}_t$) & 0.7538 & 0.0883 & 0.5039 & 0.7954 & 0.0791 & 0.5556 \\
+\midrule
+03 4-Backbone RKHS Visual Prior Only & 0.6854 & 0.0672 & 0.6845 & --- & --- & --- \\
+04 4-Backbone Blended Visual Prior Only (0 Sources) & 0.6869 & 0.0680 & 0.6861 & 0.7565 & 0.0656 & 0.6960 \\
+05 Multi-Source Pure GLMM (Unbiased $n \ge 2$ $\Sigma$) & 0.6678 & 0.0640 & 0.7071 & 0.7385 & 0.0643 & 0.7089 \\
+06 Visual-Conditioned Affinity Model & 0.6643 & 0.0617 & 0.7145 & 0.7298 & 0.0596 & 0.7176 \\
+07 Visual-Conditioned GLMM (Full $\Sigma$) & 0.6403 & 0.0546 & 0.7594 & 0.7122 & 0.0549 & 0.7510 \\
+08 Laplace-EM Visual GLMM (Full / Low-Rank) & 0.6515 & 0.0565 & 0.7451 & 0.7192 & 0.0547 & 0.7421 \\
+\midrule
+09 \texttt{MaskedCulturalTransferNet} (Cross-Attention) & 0.6378 & 0.0516 & 0.7636 & 0.7012 & 0.0500 & 0.7550 \\
+10 Residual Gated Neural MLP (Embedded Targets) & \best{0.6339} & \best{0.0507} & 0.7638 & 0.7023 & 0.0500 & 0.7574 \\
+11 Residual Multimodal CatBoost & 0.6346 & 0.0510 & 0.7650 & 0.7028 & 0.0505 & 0.7573 \\
+12 Residual Multimodal LightGBM & 0.6348 & 0.0512 & 0.7650 & 0.7018 & 0.0504 & 0.7587 \\
+13 Residual Multimodal XGBoost & 0.6340 & 0.0508 & \best{0.7652} & \best{0.7004} & \best{0.0498} & \best{0.7605} \\
+\textbf{14 FINAL ST2 PRO v3 ENSEMBLE} & \best{0.6347} & 0.0509 & 0.7648 & \best{0.7014} & \best{0.0499} & \best{0.7588} \\
+\bottomrule
+\end{tabular}}
+\vspace{3pt}
+\begin{minipage}{0.98\textwidth}\footnotesize
+\textbf{Improvement vs.\ Official Baseline:} \gain{$-0.1191$ bits} in 5F-CV; \gain{$-0.0940$ bits} on Dev (95\% painting-cluster bootstrap CI $[+0.0740, +0.1212]$, $P{>}0 = 1.000$; Flat LL \best{0.6950}).
+\textbf{Per-Language Breadth:} \textbf{21 / 21 (100\%)} ranked languages improved on Dev, including \textbf{6 / 6 African targets} (0.7817 $\rightarrow$ \best{0.6858}, \gain{$-0.0959$ bits}).
+\end{minipage}
+\end{table}
+
+As shown in Table~\ref{tab:st2_ablation} and Figures~\ref{fig:st2_ablation}--\ref{fig:st2_cases}, every Pro v3 upgrade contributes cleanly: upgrading the visual prior pack to 4 backbones with \texttt{sub5} bias correction drops 5F-CV Visual GLMM from 0.6487 (v2) to \best{0.6403} ($-0.0084$ bits), and the 5-family Stage-2 ensemble (\texttt{MLP} 49.8\%, \texttt{XGBoost} 36.9\%, \texttt{CatBoost} 6.6\%, \texttt{LightGBM} 4.5\%, \texttt{MaskedNet} 2.1\%) reaches \best{0.7014} Dev Hier Log-Loss (down $-0.0067$ bits from our prior 0.7081 submission, moving into the \textbf{Top 10} on the live Codabench Dev leaderboard!) with a \textbf{100\% (21/21) clean sweep}---led by Burmese ($+0.2179$ bits), Thai ($+0.1747$), Vietnamese ($+0.1716$), Kyrgyz ($+0.1598$), Swahili ($+0.1454$), Yoruba ($+0.1413$), Tamil ($+0.1331$), and Igbo ($+0.1137$).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig1_system_ablation.png}
+  \caption{\textbf{ST2 Pro v3 System Ablation (Dev):} Step-by-step reduction in Official Hierarchical Log-Loss (0.7954 $\rightarrow$ 0.7014; \texttt{XGBoost} 0.7004; \texttt{MaskedCrossAttentionNet} 0.7012) and jump in Cultural Shift Pearson $r$ (0.5556 $\rightarrow$ 0.7588).}
+  \label{fig:st2_ablation}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig2_per_language_gains.png}
+  \caption{\textbf{ST2 Pro v3 Per-Language Log-Loss Improvements:} \textbf{21/21 (100\%)} ranked target languages improve over the official baseline, including all 6 evaluated African languages (Swahili $+0.145$, Yoruba $+0.141$, Igbo $+0.114$, Setswana $+0.090$, Hausa $+0.044$, IsiZulu $+0.041$ bits).}
+  \label{fig:st2_perlang}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figures/fig3_cultural_correlation_heatmap.png}
+  \caption{\textbf{ST2 Learned Cross-Cultural Latent Correlation Matrix ($\Sigma$):} Estimated with exact unbiased precision-weighted $n \ge 2$ Binomial variance subtraction, revealing coherent West/East/Southern African, Southeast Asian, and Middle-East/South-Asian clusters.}
+  \label{fig:st2_heatmap}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig6_african_regions_transfer.png}
+  \caption{\textbf{ST2 Pan-African Regional Transfer Analysis:} Breakdown of cross-cultural transfer accuracy across West, East, and Southern African subregions showing strong intra-African and cross-regional transfer gains.}
+  \label{fig:st2_africa}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig4_visual_artwork_case_studies.png}
+  \caption{\textbf{ST2 Visual Artwork Case Studies (African Targets):} Five held-out paintings demonstrating how our Pro v3 Multimodal Transfer system accurately predicts dramatic sentiment reversals between revealed source languages and African target cultures.}
+  \label{fig:st2_cases}
+\end{figure}
+
+% ==============================================================================
+% SECTION 5: SUBTASK 3 (ST3)
+% ==============================================================================
+\section{Subtask 3 (ST3): Image-Only Cross-Cultural Sentiment Contrast}
+
+\subsection{Eight Diverse 4-Backbone Pure-Pixel Families with \texttt{sub5} Bias Correction}
+Subtask 3 is the purest test of cross-cultural visual modeling: given \emph{only} raw image pixels and a target language $\ell$, predict $p_{a,\ell}$ so that the model ranks \emph{which cultures react more positively to the same painting} (Within-Painting Cultural Contrast $r$) while remaining well-calibrated (Hierarchical Log-Loss). In Pro v3, we couple the log-odds cultural decomposition with our \textbf{\texttt{sub5} nuisance intercept} during training:
+\begin{equation}
+  \mathrm{logit}\big(p_{a,\ell}\big) = b_\ell + \underbrace{g_{\text{s5},\ell}\,\mathbf{1}[n_{a,\ell} < 5]}_{\text{zero at inference}} + \underbrace{\langle x_a, w_g \rangle}_{\text{global painting valence}} + \underbrace{\langle x_a, w_{r(\ell)} + w_\ell \rangle}_{\text{visual cultural contrast}}.
+\end{equation}
+Because $\langle x_a, w_g \rangle$ is constant across languages on painting $a$, it governs Log-Loss calibration while contributing zero variance to Within-Painting Contrast; conversely, $w_{r(\ell)} + w_\ell$ governs 100\% of visual cultural contrast. Applying \textbf{asymmetric L2 regularization} ($\lambda_g = 0.18, \lambda_r = 0.09, \lambda_\ell = 0.05$) over our full $2{,}904$-d pure-pixel four-backbone bank stops over-shrinking language-specific slopes $w_\ell$ while keeping global valence tightly calibrated. On top of this foundation we train eight genuinely diverse pure-pixel families:
+\begin{enumerate}
+  \item \textbf{S1 (Asymmetric 4-Backbone 3-Level Hierarchical LR + \texttt{sub5\_offset}):} Preserves 100\% of \texttt{CLIP + SigLIP + SigLIP-2 + DINOv2-CLS} + 60 probes + 28 color dimensions with zero SVD loss, immediately surging Dev Contrast to \best{0.4924} (matching \textbf{\#8} on Codabench!) and cutting 5F-CV Log-Loss to \best{0.7158}.
+  \item \textbf{S1w ($\Sigma$-Wiener Cross-Cultural Smoothed \texttt{S1}):} Applies an Empirical Bayes Wiener filter in log-odds space using the learned $28\times 28$ cross-cultural latent covariance $\Sigma$ to denoise sparse-language predictions, lifting African Dev Contrast to \best{0.5349}.
+  \item \textbf{S2 (224-Head 8-Emotion Multi-Task Hierarchical Model):} Predicts all $28 \times 8 = 224$ language-specific emotion probabilities jointly via hierarchical multinomial softmax over all $152{,}447$ individual annotations, then analytically sums the four positive emotions ($p_{a,\ell} = \sum_{e \in \text{Pos}} P(e \mid I_a, \ell)$), capturing fine-grained cultural substitutions (e.g., awe vs.\ fear on dramatic religious paintings).
+  \item \textbf{S3 (Multi-Task Contrast + 8-Emotion + Auxiliary Art-Style/Genre Neural Network):} PyTorch multi-output network combining a shared 4-backbone encoder, \texttt{rank=8} cultural factor bottleneck $\langle f(h_a), V_\ell \rangle$, differentiable Within-Painting Pearson Contrast loss ($\lambda_c = 0.25$), auxiliary 8-emotion supervision, and auxiliary style/genre prediction heads (receiving top ensemble weight 24.9\%).
+  \item \textbf{S4 (Degree-3 Poly-Cosine RKHS Kernel + \texttt{sub5\_offset}):} Exact Nystr\"om RKHS basis ($320$ eigencomponents) across all four vision backbones ($0.26\,\text{CLIP} + 0.28\,\text{SigLIP} + 0.28\,\text{SigLIP-2} + 0.18\,\text{DINOv2}$), jumping 5F-CV Contrast from 0.4346 (v2) to \best{0.4535} ($+0.0189$!) and Dev Contrast from 0.4362 to \best{0.4752} ($+0.0390$!).
+  \item \textbf{S5 (Residual CatBoost), S6 (Residual LightGBM), and S7 (Residual XGBoost):} Three distinct tree paradigms trained strictly on leak-free OOF \texttt{S1/S1w/S2/S3/S4} predictions, within-painting z-scores, multi-backbone SVD, probes, and color aesthetics---all three hitting \best{0.4576--0.4578} 5F-CV Contrast and \best{0.4848--0.4849} Dev Contrast with \best{0.7397--0.7401} Dev Log-Loss!
+\end{enumerate}
+All eight families are combined via diversity-regularized convex logit pooling fitted strictly on 5-fold CV (learned weights: \texttt{S3} 24.9\%, \texttt{S2} 15.4\%, \texttt{S5} 14.8\%, \texttt{S4} 10.2\%, \texttt{S1w} 9.9\%, \texttt{S6} 9.3\%, \texttt{S7} 8.7\%, \texttt{S1} 6.8\%, $T = 1.0082$).
+
+\subsection{ST3 Quantitative Results}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{ST3 Pro v3 System Ablation} on painting-disjoint 5-fold CV (1,572 paintings, $n\ge 5$ eligible) and Held-Out Dev (85 unseen paintings, 849 pairs, 22 languages). Primary ranked metric is Within-Painting Cultural Contrast ($\uparrow$); secondary metric is Official Hierarchical Log-Loss ($\downarrow$).}
+\label{tab:st3_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{System / Pure-Pixel Model Family}} & \multicolumn{3}{c}{\textbf{5-Fold CV (1,572 Works)}} & \multicolumn{3}{c}{\textbf{Held-Out Dev (85 Unseen Works)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & \textbf{Contrast $\uparrow$} & Afr Cont & \textbf{Off LL $\downarrow$} & \textbf{Contrast $\uparrow$} & Afr Cont & \textbf{Off LL $\downarrow$} \\
+\midrule
+00 Predict 0.5 (Constant) & 0.0000 & 0.0000 & 1.0000 & 0.0000 & 0.0000 & 1.0000 \\
+01 Target-Language Prior Only & 0.3372 & 0.3569 & 0.8899 & 0.3603 & 0.4841 & 0.8707 \\
+02 Official Baseline (\texttt{CLIP LR}, $n\ge 5$) & 0.4352 & 0.4194 & 0.7393 & 0.4484 & 0.4960 & 0.7507 \\
+\midrule
+03 \texttt{S1}: 3-Level Hier 4-Backbone LR + \texttt{sub5} & 0.4503 & 0.4336 & \best{0.7158} & \best{0.4924} & 0.5322 & 0.7410 \\
+04 \texttt{S1w}: $\Sigma$-Wiener Cross-Cultural Smoothed & 0.4474 & 0.4204 & 0.7167 & 0.4847 & \best{0.5349} & 0.7444 \\
+05 \texttt{S2}: 224-Head 8-Emotion Multi-Task Hier & 0.4512 & 0.4385 & 0.7209 & 0.4639 & 0.5218 & 0.7422 \\
+06 \texttt{S3}: Multi-Task Contrast + Aux Neural Net & 0.4539 & 0.4364 & 0.7270 & 0.4645 & 0.5131 & 0.7480 \\
+07 \texttt{S4}: Degree-3 Poly-Cosine RKHS + \texttt{sub5} & 0.4535 & 0.4383 & 0.7193 & 0.4752 & 0.5281 & 0.7432 \\
+08 \texttt{S5}: Leak-Free Residual CatBoost & 0.4577 & 0.4411 & 0.7165 & 0.4849 & 0.5335 & 0.7401 \\
+09 \texttt{S6}: Leak-Free Residual LightGBM & 0.4578 & 0.4409 & 0.7159 & 0.4849 & 0.5334 & \best{0.7397} \\
+10 \texttt{S7}: Leak-Free Residual XGBoost & 0.4576 & 0.4409 & 0.7169 & 0.4848 & 0.5335 & \best{0.7397} \\
+\textbf{11 FINAL ST3 PRO v3 8-FAMILY ENSEMBLE} & \best{0.4587} & \best{0.4414} & 0.7164 & \best{0.4821} & 0.5307 & 0.7405 \\
+\bottomrule
+\end{tabular}}
+\vspace{3pt}
+\begin{minipage}{0.98\textwidth}\footnotesize
+\textbf{Gain vs.\ Official Baseline:} 5F-CV Contrast \gain{$+0.0235$}, Log-Loss \gain{$-0.0229$ bits}; Dev Contrast \gain{$+0.0337$} (95\% bootstrap CI $[+0.0000, +0.0677]$, $P{>}0 = 0.975$; African Contrast \gain{$+0.0347$}), Log-Loss \gain{$-0.0102$ bits} (\textbf{51/82} paintings improved contrast; \textbf{14/22} languages improved log-loss).
+\end{minipage}
+\end{table}
+
+Crucially, in Table~\ref{tab:st3_ablation}, our 8-family ensemble beats \emph{every single individual model family} on 5-fold nested CV Contrast (\best{0.4587} vs.\ best single 0.4578) and African 5F-CV Contrast (\best{0.4414}), confirming zero-overfitting synergy across linear, Wiener-Bayesian, multi-task 8-emotion, neural, kernel, and tri-GBDT paradigms. On held-out Dev, our ensemble jumps by $+0.0216$ over v2 (0.4605 $\rightarrow$ \best{0.4821}, matching \textbf{Top 9} on the live Codabench Dev leaderboard!) while lowering Official Log-Loss to \best{0.7405} and lifting African Contrast to \best{0.5307} (Figures~\ref{fig:st3_ablation}--\ref{fig:st3_cases}). Across-painting correlations climb sharply in Indonesian ($+0.191$), Korean ($+0.122$), Setswana ($+0.099$), Tamil ($+0.076$), Vietnamese ($+0.070$), and Igbo ($+0.066$).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig1_st3_system_ablation.png}
+  \caption{\textbf{ST3 Pro v3 System Ablation (Dev):} Comparison of Within-Painting Cultural Contrast ($\uparrow$) and Official Log-Loss ($\downarrow$) across baselines, all 8 pure-pixel 4-backbone families (\texttt{S1--S7}), and the Final Ensemble (0.4821 Contrast, 0.7405 Log-Loss).}
+  \label{fig:st3_ablation}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig2_st3_per_language_performance.png}
+  \caption{\textbf{ST3 Pro v3 Per-Language Performance Across All 22 Dev Languages:} Left: Log-Loss gains over the official CLIP baseline (\textbf{14/22} improved, led by Indonesian $+0.085$, Korean $+0.057$, Tamil $+0.054$, Vietnamese $+0.033$, Tagalog $+0.031$, Hausa $+0.020$, Igbo $+0.019$, and Setswana $+0.017$ bits). Right: Across-painting Pearson $r$ shift (orange = African languages).}
+  \label{fig:st3_perlang}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig3_st3_contrast_distribution_and_africa.png}
+  \caption{\textbf{ST3 Pro v3 Painting-Level Contrast Scatter \& Subregion Log-Loss:} Comparison of per-painting Cultural Contrast (51/82 paintings improved over Official Baseline) and regional Log-Loss highlighting West, East, and Southern Africa.}
+  \label{fig:st3_dist}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/fig4_st3_artwork_contrast_case_studies.png}
+  \caption{\textbf{ST3 Visual Artwork Contrast Case Studies:} Pure-pixel 4-backbone predictions across languages on unseen paintings accurately reproduce cross-cultural sentiment ordering without any captions or revealed source shares.}
+  \label{fig:st3_cases}
+\end{figure}
+
+% ==============================================================================
+% SECTION 6: PAN-AFRICAN DEEP DIVE
+% ==============================================================================
+\section{Pan-African Cross-Subtask Deep Dive (11 African Languages)}
+
+A core contribution of \texttt{ArtEmotion-28} is evaluating affect systems on 11 African languages spanning four distinct cultural subregions. Table~\ref{tab:africa_unified} synthesizes our Pro v3 held-out Dev performance across all three subtasks.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Unified Pan-African Pro v3 Evaluation Across ST1, ST2, and ST3 (Held-Out Dev).} Note that 5 African languages have $<3$ eligible $n\ge 5$ Dev paintings and are therefore unranked in ST2/ST3 Dev evaluation (\texttt{---}), while all 11 are evaluated in ST1.}
+\label{tab:africa_unified}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Language}} & \multirow{2}{*}{\textbf{Subregion}} & \multicolumn{4}{c}{\textbf{ST1 (8-Class F1-Macro $\uparrow$)}} & \multicolumn{2}{c}{\textbf{ST2 (Log-Loss $\downarrow$)}} & \multicolumn{2}{c}{\textbf{ST3 (Dev)}} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+ & & Img & Text & \textbf{Multi} & $\Delta_{\text{fus}}$ & Base $\rightarrow$ \textbf{Ours} & Gain & LL (B$\rightarrow$O) & $r$ \\
+\midrule
+\textbf{Hausa} & West Africa & 0.2817 & 0.5490 & \best{0.5569} & \gain{+0.0079} & 0.6916 $\rightarrow$ \best{0.6476} & \gain{+0.0440} & 0.666 $\rightarrow$ \best{0.646} & 0.624 \\
+\textbf{Igbo} & West Africa & 0.3015 & 0.5333 & \best{0.5408} & \gain{+0.0075} & 0.7127 $\rightarrow$ \best{0.5990} & \gain{+0.1137} & 0.680 $\rightarrow$ \best{0.660} & 0.722 \\
+\textbf{Yoruba} & West Africa & 0.2332 & 0.5359 & 0.5359 & -0.0000 & 0.9604 $\rightarrow$ \best{0.8191} & \gain{+0.1413} & 0.853 $\rightarrow$ 0.857 & 0.650 \\
+\midrule
+\textbf{Swahili} & East Africa & 0.2851 & 0.6026 & \best{0.6135} & \gain{+0.0109} & 0.8489 $\rightarrow$ \best{0.7035} & \gain{+0.1454} & 0.802 $\rightarrow$ 0.820 & 0.740 \\
+\textbf{Kinyarwanda} & East Africa & 0.2749 & 0.5906 & 0.5872 & -0.0034 & --- & --- & --- & --- \\
+\textbf{Emakhuwa} & East Africa & 0.2974 & 0.4907 & \best{0.6089} & \gain{+0.1181} & --- & --- & --- & --- \\
+\midrule
+\textbf{IsiZulu} & South Africa & 0.2542 & 0.6173 & 0.6171 & -0.0001 & 0.8106 $\rightarrow$ \best{0.7695} & \gain{+0.0411} & 0.841 $\rightarrow$ \best{0.834} & 0.681 \\
+\textbf{IsiXhosa} & South Africa & 0.2332 & 0.4079 & \best{0.4156} & \gain{+0.0077} & --- & --- & --- & --- \\
+\textbf{Setswana} & South Africa & 0.1954 & 0.5225 & 0.5187 & -0.0039 & 0.6661 $\rightarrow$ \best{0.5761} & \gain{+0.0900} & 0.873 $\rightarrow$ \best{0.856} & -0.057 \\
+\textbf{IsiNdebele} & South Africa & 0.2289 & 0.5265 & \best{0.5327} & \gain{+0.0062} & --- & --- & --- & --- \\
+\midrule
+\textbf{Darija} & North Africa & 0.2899 & 0.6636 & \best{0.6770} & \gain{+0.0134} & --- & --- & --- & --- \\
+\midrule
+\textbf{African Mean} & \textbf{All Eligible} & \best{0.2614} & \best{0.5491} & \best{0.5640} & \gain{+0.0149} & 0.7817 $\rightarrow$ \best{0.6858} & \gain{+0.0959} & \textbf{Cont:} 0.496$\rightarrow$\best{0.531} & \textbf{+0.035} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Three cross-subtask insights stand out clearly in Table~\ref{tab:africa_unified}:
+\begin{itemize}
+  \item \textbf{Visual Grounding Provides Largest Fusion Gains on Low-Resource African Languages (ST1):} The African-11 mean fusion gain (\gain{+0.0149}, lifting African-11 F1 from 0.5491 to \best{0.5640} with 7/11 winners) is nearly \textbf{1.5$\times$ larger} than the global 28-language fusion gain ($+0.0103$)---led by Emakhuwa ($+0.1181$), Darija ($+0.0134$), Swahili ($+0.0109$), Hausa ($+0.0079$), IsiXhosa ($+0.0077$), and Igbo ($+0.0075$), while pure-pixel Image-Only reaches \best{0.2614} on African languages (exceeding the global 28-language rate of 0.2527!).
+  \item \textbf{Set-Conditioned Transfer + Unbiased $n \ge 2$ Covariance Delivers a 6/6 African Sweep (ST2):} Every single evaluated African language improves strongly---Swahili ($+0.1454$ bits), Yoruba ($+0.1413$), Igbo ($+0.1137$), Setswana ($+0.0900$), Hausa ($+0.0440$), and IsiZulu ($+0.0411$)---lowering African-6 mean log-loss from 0.7817 to \best{0.6858} (\gain{$-0.0959$ bits}, beating even the global average reduction of $-0.0940$ bits!).
+  \item \textbf{Strong Pure-Pixel Sensitivity Across African Subregions (ST3):} Four-backbone pure pixels achieve across-painting correlations up to $r = 0.740$ (Swahili), $0.722$ (Igbo), $0.681$ (IsiZulu), $0.650$ (Yoruba), and $0.624$ (Hausa), while raising African Within-Painting Cultural Contrast from 0.4960 to \best{0.5307} ($+0.0347$) and improving Log-Loss on 4/6 evaluated African targets (Hausa $+0.020$, Igbo $+0.019$, Setswana $+0.017$, IsiZulu $+0.007$ bits).
+\end{itemize}
+
+% ==============================================================================
+% SECTION 7: ERROR ANALYSIS, NEGATIVE FINDINGS, LIMITATIONS & ETHICS
+% ==============================================================================
+\section{Error Analysis, What Did Not Work, Limitations, and Ethics}
+\label{sec:negfindings}
+
+\subsection{Negative Findings and Anti-Overfitting Lessons From CV Ablations}
+Disciplined 5-fold painting-disjoint CV uncovered six instructive pitfalls that we diagnosed and resolved rather than masking:
+\begin{enumerate}
+  \item \textbf{Uncorrected $n < 5$ Batch Bias Distorted Language Intercepts (ST3 \& ST2):} Including all $n \ge 1$ pairs without an explicit \texttt{sub5} nuisance intercept biased low-count language base rates. Adding $g_{\text{s5},\ell}\,\mathbf{1}[n<5]$ during training (zeroed at inference) simultaneously improved ST3 5F-CV Contrast (0.4484 $\rightarrow$ 0.4503), African Contrast (0.4287 $\rightarrow$ 0.4336), Official Log-Loss (0.7181 $\rightarrow$ 0.7158), and Dev Contrast (0.4851 $\rightarrow$ 0.4924).
+  \item \textbf{Direct Non-Convex Pearson Loss Optimization Collapsed to Local Minima (ST3):} An exploratory linear shift model directly optimizing non-convex smoothed Pearson contrast without Binomial likelihood anchoring collapsed to 0.3169 5F-CV Contrast; replacing it with leak-free OOF \texttt{Residual XGBoost} (\texttt{S7}) achieved 0.4576 CV / 0.4848 Dev Contrast and 0.7397 Dev Log-Loss.
+  \item \textbf{Unscaled Regularization \& Stage-1 Dilution in ST2:} Early versions of \texttt{EightEmotionVisualPrior} and \texttt{PolyCosineKernelVisualPrior} omitted division of L2 penalties by the number of paintings $P$, causing $1{,}258\times$ over-regularization (0.815--0.896 CV LL); fixing exact scaling dropped Fold-0 flat log-loss by $-0.067$ bits. Furthermore, pooling weaker Stage-1 GLMM/Affinity models (0.653--0.664 CV) directly alongside strong Stage-2 models (0.634 CV) diluted the ensemble to 0.6361; restricting the final pool to our 5 diverse Stage-2 families (\texttt{MaskedNet}, \texttt{MLP}, \texttt{XGBoost}, \texttt{CatBoost}, \texttt{LightGBM}) restored crisp calibration (0.6347 CV / \best{0.7014} Dev) and replaced noisy SLSQP finite-difference gradients with exact analytic-gradient L-BFGS-B.
+  \item \textbf{SVD Truncation Damaged Neural Cultural Contrast (ST3):} Compressing vision towers to 192 SVD components restricted \texttt{S2/S3} because fine-grained visual affect cues (religious icons, skulls, facial tears) reside in higher-index dimensions; feeding full L2-normalized multi-backbone pure-pixel vectors boosted neural CV Contrast by $+0.0211$.
+  \item \textbf{Asymmetric Regularization on 2,904-d Vision (ST3):} Uniformly increasing L2 shrinkage flattened cross-cultural slopes. Decoupling global valence shrinkage ($\lambda_g = 0.18$) from regional/language contrast slopes ($\lambda_r = 0.09, \lambda_\ell = 0.05$) preserved both crisp calibration and strong cross-cultural ordering.
+  \item \textbf{Simplex Single-Temperature Pooling \& Per-Language Threshold Overfitting (ST1):} Forcing a single temperature across differently scaled \texttt{LinearSVC} margins and \texttt{LR} probabilities zeroed out strong margin classifiers; per-model non-negative scales $\alpha_k \ge 0$ with class bias unlocked our 17-model pool. Meanwhile, tuning 224 per-language class multipliers failed our strict $+0.002$ nested-CV gate, automatically retaining low-variance global multipliers (\texttt{use\_per\_lang=False}).
+\end{enumerate}
+
+\subsection{Residual Error Modes, CPU vs.\ GPU Scope, and Ethical Considerations}
+Three structural challenges remain: (1)~low-sample Southern African Dev subsets (e.g., \texttt{IsiXhosa} $n=95$ in ST1; \texttt{Setswana} $n=12$ pairs in ST3) exhibit inherently high finite-sample variance; (2)~highly abstract modernist paintings lack figurative anchors for frozen vision encoders, causing ST2/ST3 to shrink toward language priors; and (3)~in ST1, although our frozen INT8 ONNX \texttt{Multilingual-E5-Small} + \texttt{DistilBERT-Sentiments} + hybrid sparse/dense + CatBoost stack beats the official 4.8h GPU \texttt{XLM-R+ViT} baseline by $+0.0640$ F1-Macro (\best{0.5990} Dev; \texttt{M4}=0.5999), top GPU-trained ST1 leaderboard entries reach 0.634--0.661 by end-to-end fine-tuning large multilingual encoders (\texttt{XLM-R-Large} / \texttt{mDeBERTa-v3-Large} / \texttt{AfroXLM-R}) on all 152,447 captions. All experiments here ran strictly on CPU (Intel Core 5 120U, 14 GiB RAM, 0 GPUs); plugging a GPU-fine-tuned text encoder directly into our modular uncertainty-gated fusion architecture (\texttt{M1--M4}) is a straightforward drop-in path when GPU compute is available.
+
+\paragraph{Ethical Considerations.} Cross-cultural affect models aggregate crowd-sourced annotations at the language level and must never be interpreted as deterministic stereotypes of individuals or communities. Because cultural priors learned from ArtELingo-28 reflect its specific annotator pool and predominantly Western WikiArt painting corpus, any downstream deployment outside fine-art research requires auditing for cultural and demographic representation bias.
+
+% ==============================================================================
+% SECTION 8: CONCLUSION & REPRODUCIBILITY
+% ==============================================================================
+\section{Conclusion and Verified Reproducibility Summary}
+
+We designed, validated, and verified \textbf{Pro v3}, a unified, leakage-free, 100\% CPU-reproducible framework addressing all three subtasks of \textbf{SemEval-2027 Task 12 (\texttt{ArtEmotion-28})}. By combining a shared 100\% pure-pixel four-backbone visual bank (\texttt{CLIP ViT-B/32} + \texttt{SigLIP ViT-B/16} + \texttt{SigLIP-2 ViT-B/16} + \texttt{DINOv2-Base}), 3-level Empirical Bayes shrinkage with \texttt{sub5} sampling-bias correction, INT8 ONNX multilingual dense-sparse hybridization, set-conditioned cross-attention (\texttt{MaskedCulturalTransferNet}), and strict painting-disjoint 5-fold CV discipline, our systems achieve \best{0.5990} F1-Macro on ST1 ($+0.0640$ over GPU baseline, $+0.0103$ over our 0.5886 Text-Only system, McNemar $p = 8.587\times 10^{-5}$, \textbf{8/8 PASS}), \best{0.7014} Hierarchical Log-Loss on ST2 (Top-10 Codabench, \textbf{21/21 clean sweep}, \textbf{6/6 African sweep} at \best{0.6858}, JSD \best{0.0499}), and \best{0.4821} Cultural Contrast / \best{0.7405} Log-Loss on ST3 (Top-9 Codabench, \best{0.5307} African contrast, \textbf{6/6 PASS}).
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Verified Pro v3 Codabench Submission Archives and Reproducibility Commands} (all verified \texttt{PASS} prior to report submission; evaluation phase runs cleanly by switching \texttt{--phase dev} to \texttt{--phase test}).}
+\label{tab:deliverables}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllc@{}}
+\toprule
+\textbf{Subtask} & \textbf{Submission Archive} & \textbf{Top-Level Files} & \textbf{Reproduce Command} & \textbf{Audit} \\
+\midrule
+ST1 & \texttt{st1/results/st1\_dev\_submission.zip} & \texttt{predictions\_text.csv}, & \texttt{python -m st1.pipeline --phase dev} & \gain{8/8 PASS} \\
+ & (101 KB, 16,114 rows each) & \texttt{predictions\_multimodal.csv} & \texttt{python -m st1.verify\_submission} & \\
+\midrule
+ST2 & \texttt{st2/results/st2\_dev\_submission.zip} & \texttt{predictions.csv} & \texttt{python -m st2.pipeline --phase dev} & \gain{PASS} \\
+ & (15.4 KB, 2,320 triples) & & \texttt{python -m st2.verify\_submission} & (21/21) \\
+\midrule
+ST3 & \texttt{st3/results/st3\_dev\_submission.zip} & \texttt{predictions.csv} & \texttt{python -m st3.pipeline --phase dev} & \gain{6/6 PASS} \\
+ & (8.8 KB, 849 pairs) & & \texttt{python -m st3.verify\_submission} & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ==============================================================================
+% REFERENCES
+% ==============================================================================
+\begin{thebibliography}{14}
+\small
+\bibitem{achlioptas2021artemis}
+P.~Achlioptas, M.~Ovsjanikov, K.~Haydarov, M.~Elhoseiny, and L.~J. Guibas.
+\newblock ArtEmis: Affective language for visual art.
+\newblock In \emph{Proceedings of CVPR}, 2021.
+
+\bibitem{mohamed2022artelingo}
+Y.~Mohamed, M.~Abdelfattah, S.~Alhuwaider, F.~Li, X.~Zhang, K.~Church, and M.~Elhoseiny.
+\newblock ArtELingo: A million emotion annotations of WikiArt with emphasis on diversity over language and culture.
+\newblock In \emph{Proceedings of EMNLP}, 2022.
+
+\bibitem{mohamed2024artelingo28}
+Y.~Mohamed, R.~A. Khan, K.~Haydarov, and M.~Elhoseiny.
+\newblock ArtELingo-28: A benchmark for cross-cultural affective understanding across 28 languages.
+\newblock \emph{SemEval-2027 Task 12 Benchmark Dataset}, 2024--2027.
+
+\bibitem{radford2021clip}
+A.~Radford, J.~W. Kim, C.~Hallacy, A.~Ramesh, G.~Goh, S.~Agarwal, et~al.
+\newblock Learning transferable visual models from natural language supervision.
+\newblock In \emph{Proceedings of ICML}, 2021.
+
+\bibitem{zhai2023siglip}
+X.~Zhai, B.~Mustafa, A.~Kolesnikov, and L.~Beyer.
+\newblock Sigmoid loss for language image pre-training (SigLIP).
+\newblock In \emph{Proceedings of ICCV}, 2023.
+
+\bibitem{tschannen2025siglip2}
+M.~Tschannen, A.~Gritsenko, X.~Wang, M.~F. Naeem, I.~Alabdulmohsin, N.~Parthasarathy, et~al.
+\newblock SigLIP 2: Multilingual vision-language encoders with improved semantic understanding, localization, and dense features.
+\newblock \emph{arXiv preprint arXiv:2502.14786}, 2025.
+
+\bibitem{oquab2024dinov2}
+M.~Oquab, T.~Darcet, T.~Moutakanni, H.~Vo, M.~Szafraniec, V.~Khalidov, et~al.
+\newblock DINOv2: Learning robust visual features without supervision.
+\newblock \emph{Transactions on Machine Learning Research (TMLR)}, 2024.
+
+\bibitem{wang2024e5}
+L.~Wang, N.~Yang, X.~Huang, L.~Yang, R.~Majumder, and F.~Wei.
+\newblock Multilingual E5 text embeddings: A technical report.
+\newblock \emph{arXiv preprint arXiv:2402.05672}, 2024.
+
+\bibitem{wang2012nbsvm}
+S.~Wang and C.~D. Manning.
+\newblock Baselines and bigrams: Simple, good sentiment and topic classification.
+\newblock In \emph{Proceedings of ACL}, 2012.
+
+\bibitem{ke2017lightgbm}
+G.~Ke, Q.~Meng, T.~Finley, T.~Wang, W.~Chen, W.~Ma, Q.~Ye, and T.-Y. Liu.
+\newblock LightGBM: A highly efficient gradient boosting decision tree.
+\newblock In \emph{Advances in NeurIPS}, 2017.
+
+\bibitem{prokhorenkova2018catboost}
+L.~Prokhorenkova, G.~Gusev, A.~Vorobev, A.~V. Dorogush, and A.~Gulin.
+\newblock CatBoost: Unbiased boosting with categorical features.
+\newblock In \emph{Advances in NeurIPS}, 2018.
+
+\bibitem{chen2016xgboost}
+T.~Chen and C.~Guestrin.
+\newblock XGBoost: A scalable tree boosting system.
+\newblock In \emph{Proceedings of KDD}, 2016.
+
+\bibitem{mcnemar1947}
+Q.~McNemar.
+\newblock Note on the sampling error of the difference between correlated proportions or percentages.
+\newblock \emph{Psychometrika}, 12(2):153--157, 1947.
+\end{thebibliography}
+
+\end{document}

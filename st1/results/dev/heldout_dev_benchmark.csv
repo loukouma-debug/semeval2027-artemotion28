@@ -1,0 +1,17 @@
+system,dev_f1_macro,dev_african_11_f1_macro,dev_f1_weighted,dev_accuracy
+01_image_only_pure_pixels_ours,0.2527,0.2614,0.3601,0.3696
+02_text_svc_balanced,0.5603,0.5262,0.6333,0.6343
+03_text_lr_balanced,0.5579,0.524,0.6326,0.6351
+04_text_ovr_nbsvm_balanced,0.566,0.5292,0.6371,0.6441
+04b_text_ovr_nblr_balanced,0.5758,0.5443,0.642,0.648
+05_text_global_shared_crosslingual,0.535,0.4944,0.6156,0.624
+05b_text_dense_film_mlp_onnx,0.4303,0.3132,0.5378,0.5601
+05c_text_dense_hier_lr_onnx,0.2915,0.2166,0.4454,0.5087
+05d_text_hybrid_sparse_dense,0.5663,0.528,0.6399,0.6403
+06_text_ensemble_raw_argmax,0.5847,0.5463,0.6566,0.6686
+07_TEXT_ONLY_FINAL,0.5886,0.5491,0.6558,0.6613
+08_multi_bayesian_gated_m1,0.5988,0.5632,0.6612,0.6642
+09_multi_residual_gbdt_m2,0.5977,0.5616,0.66,0.6636
+10_multi_gated_mlp_m3,0.5986,0.5599,0.6617,0.6654
+10b_multi_residual_catboost_m4,0.5999,0.5633,0.661,0.6648
+11_MULTIMODAL_FINAL,0.599,0.564,0.6612,0.6649

@@ -1,0 +1,46 @@
+{
+  "crosslingual": {
+    "st1_african_mean_delta": 0.014941786909433359,
+    "st1_non_african_mean_delta": 0.007349000199776703,
+    "st3_ranked17_improved": 9
+  },
+  "error_and_calibration": {
+    "st1_exact_n": 8057,
+    "st1_top5_confusions": [
+      [
+        232,
+        "contentment",
+        "excitement",
+        8.630952380952381
+      ],
+      [
+        212,
+        "excitement",
+        "contentment",
+        19.521178637200737
+      ],
+      [
+        183,
+        "contentment",
+        "awe",
+        6.8080357142857135
+      ],
+      [
+        174,
+        "awe",
+        "contentment",
+        17.718940936863543
+      ],
+      [
+        162,
+        "contentment",
+        "amusement",
+        6.026785714285714
+      ]
+    ],
+    "st2_ece_ours": 0.025850208743842314,
+    "st2_ece_base": 0.019090626169950786,
+    "st3_paintings_won": 51,
+    "st3_paintings_total": 82
+  }
+}
