@@ -85,16 +85,16 @@ def _arrow(ax, x1, y1, x2, y2, color="#444444", lw=1.1, style="-|>", rad=0.0):
 
 
 def make_fig1_architecture() -> None:
-    """Figure 1: Unified Pro v3 Architecture spanning ST1, ST2, and ST3 (vector PDF)."""
-    fig, ax = plt.subplots(figsize=(10.4, 3.85))
+    """Figure 1: Unified loukouma System Architecture spanning ST1, ST2, and ST3 (vector PDF)."""
+    fig, ax = plt.subplots(figsize=(10.4, 4.25))
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(0.0, 1.0)
     ax.axis("off")
 
     # Left Shared Column
     _box(
-        ax, 0.008, 0.34, 0.218, 0.63,
-        "Shared Pure-Pixel Vision Bank\n(Zero Title/Filename Leakage)",
+        ax, 0.006, 0.34, 0.228, 0.635,
+        "Shared Pure-Pixel Vision Bank\n(Zero Metadata Leakage)",
         "• CLIP ViT-B/32 (512-d)\n"
         "• SigLIP ViT-B/16 (768-d)\n"
         "• SigLIP-2 ViT-B/16 (768-d)\n"
@@ -102,72 +102,72 @@ def make_fig1_architecture() -> None:
         "• 60 Emotion/Cultural Probes\n"
         "• 28 Color/HSV/Texture Stats\n"
         "→ 2,904-d Active Pure Pixels",
-        fc="#EEF5FB", ec=C_BLUE, lw=1.35, title_fs=7.6, body_fs=6.4, title_color="#004C77",
+        fc="#EEF5FB", ec=C_BLUE, lw=1.4, title_fs=8.5, body_fs=7.4, title_color="#004C77",
     )
     _box(
-        ax, 0.008, 0.03, 0.218, 0.265,
+        ax, 0.006, 0.025, 0.228, 0.275,
         "Cross-Cultural Empirical Bayes",
         "3-Level Hierarchy:\nGlobal → 10 Subregions → 28 Langs\n+ sub5 Bias Term g·1[n<5]",
-        fc="#EDF7F3", ec=C_TEAL, lw=1.3, title_fs=7.4, body_fs=6.4, title_color="#00664B",
+        fc="#EDF7F3", ec=C_TEAL, lw=1.35, title_fs=8.3, body_fs=7.3, title_color="#00664B",
     )
 
     # Vertical spine distributing Shared Vision Bank + EB to all 3 lanes cleanly
-    ax.plot([0.242, 0.242], [0.16, 0.81], color=C_BLUE, lw=1.25)
-    ax.plot([0.232, 0.242], [0.65, 0.65], color=C_BLUE, lw=1.25)
-    ax.plot([0.232, 0.242], [0.16, 0.16], color=C_TEAL, lw=1.25)
+    ax.plot([0.248, 0.248], [0.16, 0.81], color=C_BLUE, lw=1.35)
+    ax.plot([0.240, 0.248], [0.65, 0.65], color=C_BLUE, lw=1.35)
+    ax.plot([0.240, 0.248], [0.16, 0.16], color=C_TEAL, lw=1.35)
 
     # --- LANE 1: ST1 ---
-    ax.add_patch(FancyBboxPatch((0.258, 0.685), 0.734, 0.295, boxstyle="round,pad=0.006,rounding_size=0.014",
-                                facecolor="#FAFCFE", edgecolor="#B8CCE0", lw=0.9))
-    ax.text(0.268, 0.968, "ST1: 8-Class Multimodal Emotion", fontsize=7.5, fontweight="bold", color=C_BLUE, va="top")
+    ax.add_patch(FancyBboxPatch((0.262, 0.685), 0.732, 0.295, boxstyle="round,pad=0.006,rounding_size=0.014",
+                                facecolor="#FAFCFE", edgecolor="#B8CCE0", lw=0.95))
+    ax.text(0.272, 0.971, "ST1: 8-Class Multimodal Emotion", fontsize=8.3, fontweight="bold", color=C_BLUE, va="top")
 
-    _box(ax, 0.268, 0.708, 0.186, 0.195, "Visual LLRs (V1–V4)",
-         "4-BB kNN, Hier-LR,\nLGBM, Poly-RKHS", fc="#EEF5FB", ec=C_BLUE, lw=1.0, title_fs=7.1, body_fs=6.2)
-    _box(ax, 0.486, 0.708, 0.236, 0.195, "Text-Only Stack (17 Models)",
-         "Sparse (NB-LR, SVC, LR) + INT8 ONNX\n(E5-Small, DistilBERT) + TD1–TD4", fc="#FFF6EC", ec=C_ORANGE, lw=1.0, title_fs=7.1, body_fs=6.1)
-    _box(ax, 0.756, 0.708, 0.226, 0.195, "Uncertainty-Gated Fusion",
-         "M1 PoE + M2 LGB + M3 MLP + M4 CatB\nDev: 0.5990 (+0.0103 vs Text)", fc="#E8F6F1", ec=C_TEAL, lw=1.2, title_fs=7.1, body_fs=6.1)
+    _box(ax, 0.272, 0.706, 0.184, 0.196, "Visual LLRs (V1–V4)",
+         "4-BB kNN, Hier-LR,\nLGBM, Poly-RKHS", fc="#EEF5FB", ec=C_BLUE, lw=1.05, title_fs=8.1, body_fs=7.2)
+    _box(ax, 0.484, 0.706, 0.242, 0.196, "Text-Only Stack (17 Models)",
+         "Sparse (NB-LR, SVC, LR) + ONNX\n(E5-Small, DistilBERT) + TD1–TD4", fc="#FFF6EC", ec=C_ORANGE, lw=1.05, title_fs=8.1, body_fs=7.1)
+    _box(ax, 0.754, 0.706, 0.230, 0.196, "Uncertainty-Gated Fusion",
+         "M1 PoE + M2 LGB + M3 MLP + M4 CatB\nDev: 0.5990 (+0.0103 vs Text)", fc="#E8F6F1", ec=C_TEAL, lw=1.25, title_fs=8.1, body_fs=7.0)
 
-    _arrow(ax, 0.242, 0.805, 0.262, 0.805, C_BLUE)
+    _arrow(ax, 0.248, 0.804, 0.266, 0.804, C_BLUE)
     # Clean overhead route for Visual LLRs -> Fusion (zero overlap with lane header!)
-    ax.plot([0.361, 0.361, 0.869, 0.869], [0.909, 0.928, 0.928, 0.914], color=C_BLUE, lw=1.05)
-    _arrow(ax, 0.869, 0.920, 0.869, 0.909, C_BLUE, lw=1.05)
-    ax.text(0.700, 0.936, "Visual LLRs + Uncertainty Gate g(H, 1−m)", ha="center", va="bottom", fontsize=6.3, color=C_BLUE, style="italic")
-    _arrow(ax, 0.728, 0.805, 0.750, 0.805, C_ORANGE)
+    ax.plot([0.364, 0.364, 0.869, 0.869], [0.908, 0.928, 0.928, 0.914], color=C_BLUE, lw=1.15)
+    _arrow(ax, 0.869, 0.920, 0.869, 0.908, C_BLUE, lw=1.15)
+    ax.text(0.715, 0.935, "Visual LLRs + Gate g(H, 1−m)", ha="center", va="bottom", fontsize=7.2, color=C_BLUE, style="italic")
+    _arrow(ax, 0.732, 0.804, 0.748, 0.804, C_ORANGE)
 
     # --- LANE 2: ST2 ---
-    ax.add_patch(FancyBboxPatch((0.258, 0.358), 0.734, 0.292, boxstyle="round,pad=0.006,rounding_size=0.014",
-                                facecolor="#FAFCFE", edgecolor="#B8CCE0", lw=0.9))
-    ax.text(0.268, 0.638, "ST2: Cross-Cultural Sentiment Transfer (Multi-Source Painting Conditioning)", fontsize=7.5, fontweight="bold", color=C_PURPLE, va="top")
+    ax.add_patch(FancyBboxPatch((0.262, 0.356), 0.732, 0.294, boxstyle="round,pad=0.006,rounding_size=0.014",
+                                facecolor="#FAFCFE", edgecolor="#B8CCE0", lw=0.95))
+    ax.text(0.272, 0.640, "ST2: Cross-Cultural Sentiment Transfer (Multi-Source Conditioning)", fontsize=8.3, fontweight="bold", color=C_PURPLE, va="top")
 
-    _box(ax, 0.268, 0.382, 0.186, 0.205, "4-Model Visual Pack",
-         "Hier+sub5, RKHS,\n8-Emo, 4-BB kNN", fc="#EEF5FB", ec=C_BLUE, lw=1.0, title_fs=7.1, body_fs=6.2)
-    _box(ax, 0.486, 0.382, 0.236, 0.205, "Stage-1 Bayesian GLMMs",
-         "Revealed Set S + Unbiased n≥2 Σ\nBayes Counts + 11-pt Quadrature", fc="#F9EFF5", ec=C_PURPLE, lw=1.0, title_fs=7.1, body_fs=6.1)
-    _box(ax, 0.756, 0.382, 0.226, 0.205, "Stage-2 Set-Cond. Ensemble",
-         "MaskedCrossAttn + MLP + Tri-GBDT\nDev: 0.7014 LL (21/21 Sweep)", fc="#E8F6F1", ec=C_TEAL, lw=1.2, title_fs=7.1, body_fs=6.1)
+    _box(ax, 0.272, 0.378, 0.184, 0.206, "4-Model Visual Pack",
+         "Hier+sub5, RKHS,\n8-Emo, 4-BB kNN", fc="#EEF5FB", ec=C_BLUE, lw=1.05, title_fs=8.1, body_fs=7.2)
+    _box(ax, 0.484, 0.378, 0.242, 0.206, "Stage-1 Bayesian GLMMs",
+         "Revealed Set S + Unbiased n≥2 Σ\nBayes Counts + 11-pt Quadrature", fc="#F9EFF5", ec=C_PURPLE, lw=1.05, title_fs=8.1, body_fs=7.1)
+    _box(ax, 0.754, 0.378, 0.230, 0.206, "Stage-2 Set-Cond. Pool",
+         "MaskedCrossAttn + MLP + Tri-GBDT\nDev: 0.7014 LL (21/21 Sweep)", fc="#E8F6F1", ec=C_TEAL, lw=1.25, title_fs=8.1, body_fs=7.0)
 
-    _arrow(ax, 0.242, 0.484, 0.262, 0.484, C_BLUE)
-    _arrow(ax, 0.460, 0.484, 0.480, 0.484, C_PURPLE)
-    _arrow(ax, 0.728, 0.484, 0.750, 0.484, C_PURPLE)
+    _arrow(ax, 0.248, 0.481, 0.266, 0.481, C_BLUE)
+    _arrow(ax, 0.462, 0.481, 0.478, 0.481, C_PURPLE)
+    _arrow(ax, 0.732, 0.481, 0.748, 0.481, C_PURPLE)
 
     # --- LANE 3: ST3 ---
-    ax.add_patch(FancyBboxPatch((0.258, 0.03), 0.734, 0.292, boxstyle="round,pad=0.006,rounding_size=0.014",
-                                facecolor="#FAFCFE", edgecolor="#B8CCE0", lw=0.9))
-    ax.text(0.268, 0.310, "ST3: Image-Only Cultural Contrast (Zero Captions / Zero Revealed Sources)", fontsize=7.5, fontweight="bold", color=C_TEAL, va="top")
+    ax.add_patch(FancyBboxPatch((0.262, 0.025), 0.732, 0.294, boxstyle="round,pad=0.006,rounding_size=0.014",
+                                facecolor="#FAFCFE", edgecolor="#B8CCE0", lw=0.95))
+    ax.text(0.272, 0.310, "ST3: Image-Only Cultural Contrast (Zero Captions / Zero Sources)", fontsize=8.3, fontweight="bold", color=C_TEAL, va="top")
 
-    _box(ax, 0.268, 0.055, 0.214, 0.205, "Linear / Kernel / Multi-Task",
-         "S1 Asym. Hier-LR + S1w Wiener\nS2 224-Head 8-Emo + S4 RKHS", fc="#EEF5FB", ec=C_BLUE, lw=1.0, title_fs=7.0, body_fs=6.1)
-    _box(ax, 0.510, 0.055, 0.214, 0.205, "Neural & Residual Trees",
-         "S3 Contrast+Aux Net\nS5 CatB + S6 LGB + S7 XGB", fc="#FFF6EC", ec=C_AMBER, lw=1.0, title_fs=7.0, body_fs=6.1)
-    _box(ax, 0.756, 0.055, 0.226, 0.205, "8-Family Contrast Pool",
-         "Nested-CV Logit Pool (T=1.008)\nDev: 0.4821 r | 0.7405 LL", fc="#E8F6F1", ec=C_TEAL, lw=1.2, title_fs=7.1, body_fs=6.1)
+    _box(ax, 0.272, 0.048, 0.214, 0.206, "Linear / Kernel / Multi-Task",
+         "S1 Asym. Hier-LR + S1w Wiener\nS2 224-Head 8-Emo + S4 RKHS", fc="#EEF5FB", ec=C_BLUE, lw=1.05, title_fs=7.9, body_fs=7.0)
+    _box(ax, 0.512, 0.048, 0.214, 0.206, "Neural & Residual Trees",
+         "S3 Contrast+Aux Net\nS5 CatB + S6 LGB + S7 XGB", fc="#FFF6EC", ec=C_AMBER, lw=1.05, title_fs=8.0, body_fs=7.1)
+    _box(ax, 0.754, 0.048, 0.230, 0.206, "8-Family Contrast Pool",
+         "Nested-CV Logit Pool (T=1.008)\nDev: 0.4821 r | 0.7405 LL", fc="#E8F6F1", ec=C_TEAL, lw=1.25, title_fs=8.1, body_fs=7.1)
 
-    _arrow(ax, 0.242, 0.160, 0.262, 0.160, C_TEAL)
-    _arrow(ax, 0.488, 0.158, 0.504, 0.158, C_AMBER)
-    _arrow(ax, 0.730, 0.158, 0.750, 0.158, C_TEAL)
+    _arrow(ax, 0.248, 0.155, 0.266, 0.155, C_TEAL)
+    _arrow(ax, 0.492, 0.152, 0.506, 0.152, C_AMBER)
+    _arrow(ax, 0.732, 0.152, 0.748, 0.152, C_TEAL)
 
-    plt.tight_layout(pad=0.2)
+    plt.tight_layout(pad=0.18)
     fig.savefig(FIG_DIR / "fig1_architecture.pdf", bbox_inches="tight")
     plt.close(fig)
 
@@ -178,7 +178,7 @@ def make_fig2_crosslingual() -> dict:
     st2_lang = pd.read_csv(REPO / "st2/results/dev/heldout_dev_per_language.csv")
     st3_lang = pd.read_csv(REPO / "st3/results/dev/heldout_dev_per_language.csv")
 
-    fig, axes = plt.subplots(1, 3, figsize=(10.6, 2.58), gridspec_kw={"width_ratios": [1.05, 1.25, 1.05]})
+    fig, axes = plt.subplots(1, 3, figsize=(10.6, 2.95), gridspec_kw={"width_ratios": [1.02, 1.28, 1.05]})
 
     # Panel (a): ST1 Mean Fusion Gain by Macro-Region (Highlighting African Subregions)
     reg_labels = {
@@ -220,15 +220,16 @@ def make_fig2_crosslingual() -> dict:
     s2["is_af"] = s2["target_language"].isin(AFRICAN_11)
     s2["lbl"] = [f"{l}*" if af else l for l, af in zip(s2["target_language"], s2["is_af"])]
     colors_b = [C_TEAL if af else C_BLUE for af in s2["is_af"]]
-    axes[1].barh(s2["lbl"], s2["gain_bits"], color=colors_b, edgecolor="#222", linewidth=0.4, height=0.74)
+    axes[1].barh(s2["lbl"], s2["gain_bits"], color=colors_b, edgecolor="#222", linewidth=0.4, height=0.66)
     axes[1].axvline(0.0, color="#222", linewidth=0.8)
     axes[1].set_title("(b) ST2 Log-Loss Gain (21/21 Clean Sweep)", fontsize=8.5, fontweight="bold")
     axes[1].set_xlabel("Log-Loss Reduction vs. Baseline (bits)", fontsize=7.6)
-    axes[1].tick_params(axis="y", labelsize=6.3)
+    axes[1].tick_params(axis="y", labelsize=6.0, pad=2)
     axes[1].tick_params(axis="x", labelsize=7.0)
-    axes[1].set_xlim(0.0, 0.255)
+    axes[1].set_ylim(-0.65, len(s2) - 0.35)
+    axes[1].set_xlim(0.0, 0.258)
     for i, v in enumerate(s2["gain_bits"]):
-        axes[1].text(v + 0.003, i, f"+{v:.3f}", va="center", fontsize=5.8)
+        axes[1].text(v + 0.003, i, f"+{v:.3f}", va="center", fontsize=5.7)
     # Legend patches
     p_af = mpatches.Patch(facecolor=C_TEAL, edgecolor="#222", label="African (*)")
     p_non = mpatches.Patch(facecolor=C_BLUE, edgecolor="#222", label="Non-African")
@@ -326,7 +327,7 @@ def make_fig3_error_and_calibration() -> dict:
     axes[1].plot(bin_x_base, bin_y_base, "s-", color=C_ORANGE, lw=1.3, ms=4.2,
                  label=f"Baseline (ECE={ece_base:.3f})")
     axes[1].plot(bin_x_our, bin_y_our, "o-", color=C_TEAL, lw=1.5, ms=4.5,
-                 label=f"Pro v3 (ECE={ece_our:.3f})")
+                 label=f"loukouma (ECE={ece_our:.3f})")
     axes[1].set_xlim(0.0, 1.0)
     axes[1].set_ylim(0.0, 1.0)
     axes[1].set_xlabel("Mean Predicted $p_{\\mathrm{pos}}$", fontsize=7.6)
@@ -349,7 +350,7 @@ def make_fig3_error_and_calibration() -> dict:
     axes[2].set_xlim(-0.70, 1.02)
     axes[2].set_ylim(-0.35, 1.02)
     axes[2].set_xlabel("Official CLIP Baseline Contrast $r$", fontsize=7.6)
-    axes[2].set_ylabel("Pro v3 Ensemble Contrast $r$", fontsize=7.6)
+    axes[2].set_ylabel("loukouma Ensemble Contrast $r$", fontsize=7.6)
     axes[2].set_title("(c) ST3 Painting Contrast (82 Works)", fontsize=8.4, fontweight="bold")
     axes[2].tick_params(labelsize=6.8)
     axes[2].legend(loc="lower right", fontsize=6.5, frameon=True)
@@ -452,7 +453,7 @@ def make_appendix_figures() -> None:
     axes[0].set_xlim(-0.028, 0.105)
 
     axes[1].barh(y3 - 0.18, s3["across_painting_r_base"], height=0.35, color=C_SKY, edgecolor="#222", lw=0.35, label="CLIP Baseline")
-    axes[1].barh(y3 + 0.18, s3["across_painting_r"], height=0.35, color=C_BLUE, edgecolor="#222", lw=0.35, label="Pro v3 Ensemble")
+    axes[1].barh(y3 + 0.18, s3["across_painting_r"], height=0.35, color=C_BLUE, edgecolor="#222", lw=0.35, label="loukouma Ensemble")
     axes[1].axvline(0.0, color="#222", lw=0.8)
     axes[1].set_xlabel("Across-Painting Pearson $r$", fontsize=8.2)
     axes[1].set_title("(b) Across-Painting Visual Sensitivity ($r$)", fontsize=8.8, fontweight="bold")

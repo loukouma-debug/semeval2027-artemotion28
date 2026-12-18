@@ -1,4 +1,4 @@
-# SemEval-2027 Task 12 (`ArtEmotion-28`) — Pro v3 System & ACL Paper
+# SemEval-2027 Task 12 (`ArtEmotion-28`) — `loukouma` System & ACL Paper
 
 **Author:** Loukouma Paul-Marie Wensan'na — *African Institute for Mathematical Sciences (AIMS)* (`loukouma@aims.ac.za`)
 
@@ -10,7 +10,7 @@ Unified, strictly leakage-free, **100% CPU-reproducible** framework addressing a
 
 All architectural choices, regularization constants, decision multipliers, and ensemble weights were selected strictly on painting-disjoint 5-fold cross-validation (`train` only, 0 painting overlap with `val`).
 
-| Subtask | Primary Metric(s) | Official Baseline | **Ours (Pro v3, CPU)** | Best Single Head | Audit |
+| Subtask | Primary Metric(s) | Official Baseline | **Ours (`loukouma`, CPU)** | Best Single Head | Audit |
 | :--- | :--- | :---: | :---: | :--- | :---: |
 | **ST1** | Multimodal F1-Macro ($\uparrow$) / Text-Only ($\uparrow$) / $\Delta_{\text{fus}}$ | `0.5350` / `0.5500` / `-0.0150` *(GPU)* | **`0.5990`** / **`0.5886`** / **`+0.0103`** *(Afr-11: `0.5640`, `+0.0149`)* | `M4 CatBoost` (`0.5999`) | **8/8 PASS** *(100% text decoy; McNemar $p=8.59\times10^{-5}$)* |
 | **ST2** | Hier. Log-Loss ($\downarrow$) / JSD ($\downarrow$) / Shift $r$ ($\uparrow$) | `0.7954` / `0.0791` / `0.5556` | **`0.7014`** / **`0.0499`** / **`0.7588`** *(Afr-6: `0.6858`, `-0.0959` bits)* | `Residual XGBoost` (`0.7004`) / `MaskedNet` (`0.7012`) | **PASS** *(21/21 languages improved)* |
@@ -60,12 +60,12 @@ git clone https://github.com/artemotion-28/artemotion-28.git
 cd artemotion-28
 
 # 2. Copy our system directories into the dataset root (or symlink annotations/, images/, phase_inputs/)
-git clone https://github.com/loukouma-debug/semeval2027-artemotion28.git ../pro_v3
-cp -r ../pro_v3/st1 ../pro_v3/st2 ../pro_v3/st3 ../pro_v3/paper ../pro_v3/report .
+git clone https://github.com/loukouma-debug/semeval2027-artemotion28.git ../loukouma_sys
+cp -r ../loukouma_sys/st1 ../loukouma_sys/st2 ../loukouma_sys/st3 ../loukouma_sys/paper ../loukouma_sys/report .
 
 # 3. Install dependencies
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r ../pro_v3/requirements.txt
+pip install -r ../loukouma_sys/requirements.txt
 
 # 4. Run full training, 5-fold CV, and Codabench submission verification (switch --phase dev -> test for Evaluation)
 python -m st1.pipeline --phase dev && python -m st1.verify_submission --phase dev
