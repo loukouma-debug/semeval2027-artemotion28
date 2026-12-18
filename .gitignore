@@ -5,6 +5,11 @@ phase_inputs/
 
 # Large model caches and binary artifacts
 **/cache/
+st1_gpu_top2/checkpoints/
+st1_gpu_top2/oof/
+st1_gpu_top2/results/
+*.parquet
+*.safetensors
 *.npz
 *.npy
 *.pkl
